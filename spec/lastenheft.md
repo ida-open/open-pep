@@ -4,7 +4,7 @@
 
 **Status:** Draft
 
-**Autor:** Projektentwurf (ChatGPT), **Datum:** 2026-12-31.
+**Auftraggeber:** pt9912, **Autor:** Projektentwurf (ChatGPT), **Datum:** 2026-12-31.
 
 ---
 
@@ -39,6 +39,11 @@ dessen Abnahme geschuldet. Produktspezifische Adapter können in unabhängigen R
 Veröffentlichung des Frameworks setzt keinen von ihnen voraus. Unterstützte Produktversionen und reale
 Integrationsnachweise liegen beim jeweiligen Adapterprojekt.
 
+Open PEP kennt drei Schutzprofile: das Tokenprofil, das Profil mit externer Entscheidung und das BLF-Profil. Das
+Tokenprofil ist Pflichtprofil; ohne seine Abnahme ist Open PEP nicht abgenommen. Jedes Schutzprofil wird für sich
+abgenommen. Maßgeblich sind seine Pflichtfälle; welche Pflichtfälle auf ein Schutzprofil oder eine Komposition nicht
+anwendbar sind, gibt der Auftraggeber mit Begründung frei.
+
 Die BLF-Integration ist ein eigenes Schutzprofil. Maßgeblich ist der von Open IAM veröffentlichte Vertrag des BLF für
 Enforcement Points; die Verantwortungsabgrenzung steht in LH-FA-19. Konkrete Signaturen und kompatible Versionen sind
 vor der Abnahme dieses Profils verbindlich festzulegen. Open PEP ist auch ohne das BLF-Profil abnahmefähig; LH-FA-06,
@@ -51,7 +56,7 @@ maßgeblich. Ein nicht abgenommenes BLF-Profil darf nicht als unterstützt ausge
 | ------------------------- | ----------------------- | ------------------------------------------------------------------------------- |
 | Anwendungsverantwortliche | Ressourcenverantwortung | Nachweisbar abgesicherte Zugriffe ohne parallele Benutzerverwaltung             |
 | Entwickler                | Integration             | Einheitlicher Sicherheitsvertrag und geringe Kopplung an IAM-Produkte           |
-| Plattformbetreiber        | Betrieb                 | Reproduzierbare, ausfallsichere Integration in Kubernetes und andere Umgebungen |
+| Plattformbetreiber        | Betrieb                 | Reproduzierbare, bei Ausfall sicher verweigernde Integration in Kubernetes und andere Umgebungen |
 | IAM-/IGA-Verantwortliche  | Governance              | Zentral verantwortete Berechtigungen bleiben maßgeblich                         |
 | Security Officer          | Sicherheitsaufsicht     | Nicht umgehbare Durchsetzung, sicherer Entzug und nachvollziehbare Fehler       |
 | Auditoren                 | Kontrolle               | Nachweise über Entscheidung und tatsächliche Durchsetzung                       |
@@ -88,13 +93,13 @@ Freigabe. Die Zielanwendung muss die vereinbarte Ressourceninterpretation nachwe
 ### LH-FA-02 — Providerneutrale Authentisierung
 
 **Beschreibung:** Open PEP muss OIDC-Access-Tokens anhand freigegebener Vertrauensanker, Aussteller, Zielgruppe,
-Signatur, Gültigkeit und zulässigem Nachweisprofil prüfen. ID-Tokens sind keine Access-Tokens. Zulässige Algorithmen,
+Signatur, Gültigkeit und zulässiger Token-Art prüfen. ID-Tokens sind keine Access-Tokens. Zulässige Algorithmen,
 Token-Art, zeitliche Grenzen und Schlüsselherkunft sind je Profil festzulegen. Unbekannte oder nicht mehr
 vertrauenswürdige Schlüssel dürfen nicht akzeptiert werden. Die Authentisierung allein ist keine Autorisierung. Das
 Pflichtprofil umfasst signierte JWT-Access-Tokens. Ein Token ohne erforderliche Claims, mit unzulässiger maximaler
 Lebensdauer oder mit nicht vertrauenswürdigem Zeitbezug wird abgewiesen. Schlüsselwechsel und Ausfall der
 Schlüsselquelle dürfen nur innerhalb ausdrücklich begrenzter Vertrauensgültigkeit überbrückt werden. Andere Tokenformate
-sind nur mit eigenem nachgewiesenem Prüfprofil zulässig.
+sind nur mit eigenen nachgewiesenen Pflichtfällen zulässig.
 
 **Akzeptanzkriterien:**
 
@@ -143,8 +148,8 @@ Claim-Zuordnungen sind nach Aussteller, Audience, Claim-Typ und gegebenenfalls C
 oder widersprüchliche Zuordnungen begründen keine Erlaubnis. Das Profil muss seine begrenzte Aktualität ausdrücklich
 ausweisen.
 
-Das Tokenprofil ist ein eigenständiges, ausdrücklich freigegebenes Entscheidungsprofil und keine Ersatzimplementierung
-des BLF. Eine für das BLF-Profil erforderliche Entscheidung darf nicht durch eine Tokenrolle ersetzt werden.
+Das Tokenprofil ist ein eigenständiges, ausdrücklich freigegebenes Schutzprofil und keine Ersatzimplementierung des BLF.
+Eine für das BLF-Profil erforderliche Entscheidung darf nicht durch eine Tokenrolle ersetzt werden.
 
 **Akzeptanzkriterien:**
 
@@ -165,11 +170,12 @@ Anfrage und Ergebnis müssen an Subjekt, Ressource, Aktion und Kontext gebunden 
 Entscheidungsinstanz ist Teil der freigegebenen Schutzkonfiguration; ein Fehler darf keinen Wechsel auf eine schwächere
 Instanz auslösen. Antworten müssen hinsichtlich Herkunft, Integrität, Gültigkeit und Anfragebindung prüfbar sein. Eine
 Entscheidung darf nicht über ihren Geltungsbereich oder ihre Gültigkeit hinaus wiederverwendet werden.
-Zwischenspeicherung ist nur bei nachgewiesener Vertragskonformität einschließlich Invalidierung zulässig.
+Zwischenspeicherung ist nur bei nachgewiesener Vertragskonformität einschließlich Invalidierung zulässig; im Profil mit
+externer Entscheidung wird jeder Zugriff neu entschieden.
 
 Die einheitliche lokale Abstraktion darf die profilabhängigen Lebenszykluspflichten nicht auf Allow/Deny reduzieren.
-Simulationen, Erklärungen und bloße Entscheidungskennungen sind keine ausführbaren Erlaubnisse. Ein BLF-Bindungsprüfwert
-ist kein signiertes Berechtigungstoken; die verbindliche Prüfung erfolgt durch den BLF.
+Simulationen, Erklärungen und bloße Entscheidungskennungen sind keine ausführbaren Erlaubnisse. Kennungen und Prüfwerte
+einer BLF-Entscheidung sind kein Berechtigungsnachweis; die verbindliche Prüfung erfolgt durch den BLF.
 
 **Akzeptanzkriterien:**
 
@@ -189,17 +195,18 @@ ist kein signiertes Berechtigungstoken; die verbindliche Prüfung erfolgt durch 
 **Beschreibung:** Open PEP muss die fachdomänenunabhängige Zugriffsentscheidung des BLF unter Wahrung ihres Vertrags
 nutzen können, einschließlich Registrierung und Bindung des Enforcement Points. Die BLF-Integration muss insbesondere
 die Entscheidungstypen, Vorbedingungen, Gültigkeit, registrierte Fähigkeiten, Zugriffseröffnung, Berichte und
-Invalidierung nach dem jeweils kompatiblen Vertrag unterstützen. Open PEP ersetzt weder den BLF-PDP noch dessen Trust-
-oder Provisionierungslogik. Die Konformität ist gegen eine konkret verfügbare Vertragsversion nachzuweisen. Fehlende
-BLF-Funktionen sperren das BLF-Profil, nicht unabhängige Tokenprofile. Die Integration darf keine schwächere
-Ersatzsemantik für verpflichtende BLF-Auflagen anbieten.
+Invalidierung nach dem jeweils kompatiblen Vertrag unterstützen. Wie der BLF Bindung, Reihenfolge und Wiederanlauf
+technisch ausdrückt, bestimmt allein dieser Vertrag; das Lastenheft nennt die Schutzziele. Open PEP ersetzt weder den
+BLF-PDP noch dessen Trust- oder Provisionierungslogik. Die Konformität ist gegen eine konkret verfügbare Vertragsversion
+nachzuweisen. Fehlende BLF-Funktionen sperren das BLF-Profil, nicht unabhängige Tokenprofile. Die Integration darf keine
+schwächere Ersatzsemantik für verpflichtende BLF-Auflagen anbieten.
 
 Der BLF bleibt führend für Entscheidungsmodell, Auswertung, Quellenbindung, Sicherheitsinformationen,
-Gültigkeitsberechnung, Invalidierungsindex, Schutzoperationen, Restore-Sperre und Entscheidungssätze. Open PEP
-verantwortet die tatsächliche Durchsetzung und liefert die dafür erforderlichen Nachweise. Es nutzt die vertraglichen
-Schnittstellen für Entscheidung, Durchsetzung, Benachrichtigung und Bestandsabfrage. Registrierung und Freigabe erfolgen
-über den BLF; Open PEP darf sich keine Fähigkeiten selbst genehmigen. Der Nachweis bindet Produkt, Version, Protokoll
-und Konfiguration. Die technische Identität und der Verwaltungsbereich müssen je Mandant der freigegebenen Registrierung
+Gültigkeitsberechnung, Invalidierung, Schutzoperationen, Restore-Sperre und Entscheidungssätze. Open PEP verantwortet
+die tatsächliche Durchsetzung und liefert die dafür erforderlichen Nachweise. Es nutzt die vertraglichen Schnittstellen
+für Entscheidung, Durchsetzung, Benachrichtigung und Bestandsabfrage. Registrierung und Freigabe erfolgen über den BLF;
+Open PEP darf sich keine Fähigkeiten selbst genehmigen. Der Nachweis bindet Produkt, Version, Protokoll und
+Konfiguration. Die technische Identität und der Verwaltungsbereich müssen je Mandant der freigegebenen Registrierung
 entsprechen. Replikate müssen eindeutig zugeordnet sein und dürfen keine Zugriffskennung doppelt vergeben.
 
 **Akzeptanzkriterien:**
@@ -217,18 +224,20 @@ entsprechen. Replikate müssen eindeutig zugeordnet sein und dürfen keine Zugri
 
 ### LH-FA-07 — Durchsetzung von Entscheidungen
 
-**Beschreibung:** Open PEP muss eine Aktion nur nach gültiger Erlaubnis und erfüllten erforderlichen Vorbedingungen
-weiterleiten. Verbot, unbekannte Entscheidung und fehlende Entscheidung dürfen keinen Zugriff eröffnen. Die Entscheidung
-muss an den tatsächlich weitergeleiteten Aufruf einschließlich Ziel und aller entscheidungsrelevanten Daten gebunden
-bleiben. Automatische Wiederholungen und Umleitungen dürfen keine zusätzliche nicht autorisierte Ausführung bewirken.
-Vor dem ersten sicherheitsrelevanten Byte an das Ziel müssen alle erforderlichen Eingaben und Vorbedingungen geprüft
-sein. Ist das bei Streaming nicht möglich, ist diese Aufrufart für das Profil zu sperren. Wiederholungen mit möglicher
-Zustandsänderung sind nur bei nachgewiesener sicherer Wiederholung zulässig; ein unklarer Ausgang wird nicht als
-Nichtausführung behandelt.
+**Beschreibung:** Open PEP darf eine Aktion nur nach gültiger Erlaubnis und erfüllten erforderlichen Vorbedingungen
+weiterleiten. Eine Anfrage samt ihrer Antwort ist ein Zugriff; jede weitere Anfrage auf derselben Verbindung oder in
+derselben Sitzung ist ein neuer Zugriff mit eigener Entscheidung. Eine WebSocket-Verbindung oder ein gRPC-Aufruf
+einschließlich seines Stroms ist ein Zugriff. Verbot, unbekannte Entscheidung und fehlende Entscheidung dürfen keinen
+Zugriff eröffnen. Die Entscheidung muss an den tatsächlich weitergeleiteten Aufruf einschließlich Ziel und aller
+entscheidungsrelevanten Daten gebunden bleiben. Automatische Wiederholungen und Umleitungen dürfen keine zusätzliche
+nicht autorisierte Ausführung bewirken. Vor dem ersten sicherheitsrelevanten Byte an das Ziel müssen alle erforderlichen
+Eingaben und Vorbedingungen geprüft sein. Ist das bei Streaming nicht möglich, ist diese Aufrufart für das Profil zu
+sperren. Wiederholungen mit möglicher Zustandsänderung sind nur bei nachgewiesener sicherer Wiederholung zulässig; ein
+unklarer Ausgang wird nicht als Nichtausführung behandelt.
 
 Im BLF-Profil ist vor jeder tatsächlichen Zugriffseröffnung am PEP eine erfolgreiche BLF-Eröffnung zwingend, die an
-Entscheidung, Zugriff und Bindungsprüfwert gebunden ist. Eine Erlaubnis allein reicht nicht. Ablehnung, unklarer Ausgang
-oder Nichterreichbarkeit verhindern die Weiterleitung. Die bestätigte Gültigkeit und Sequenz sind maßgeblich; die
+Entscheidung und Zugriff gebunden ist. Eine Erlaubnis allein reicht nicht. Ablehnung, unklarer Ausgang oder
+Nichterreichbarkeit verhindern die Weiterleitung. Der vom BLF bestätigte Stand und seine Gültigkeit sind maßgeblich; die
 Freigabe darf nicht für einen anderen Zugriff wiederverwendet werden. Request-Wiederholung und Idempotenz der
 Entscheidungsanfrage sind von der Idempotenz der Zieloperation zu unterscheiden. Nach unklarem Ausgang einer
 BLF-Eröffnung klärt Open PEP den autoritativen Stand beim BLF. Das ordentliche Ende jedes eröffneten Zugriffs meldet
@@ -250,6 +259,8 @@ Ziel wirksam ist.
   Open PEP leitet nicht ungeklärt weiter und meldet das Ende des nicht genutzten Zugriffs.
 - **Boundary:** Gegeben: eine Erlaubnis. Wenn: die Gültigkeit vor Weiterleitung endet oder im BLF-Profil die
   BLF-Eröffnung nicht erreichbar ist. Dann: kein sicherheitsrelevantes Byte erreicht das Ziel.
+- **Negative:** Gegeben: eine Verbindung, auf der eine Anfrage bereits erlaubt wurde. Wenn: darauf eine weitere Anfrage
+  ohne eigene Erlaubnis eingeht. Dann: keine Weiterleitung.
 - **Negative:** Gegeben: eine Entscheidung für einen anderen Zugriff oder im BLF-Profil eine abgelehnte BLF-Eröffnung.
   Wenn: der PEP weiterleiten soll. Dann: keine Weiterleitung.
 
@@ -303,8 +314,8 @@ Loopback-Bindung allein beweist keine Nichtumgehbarkeit. Bei Verlust des Nachwei
 sperren, soweit Open PEP sie kontrolliert, und verbleibende Umgehungswege zu melden. Der Nachweis ist eine gemeinsame
 Pflicht von PEP, Plattformbetreiber und Zielverantwortlichem. Nicht kontrollierbare Aufrufwege müssen durch diese
 gesperrt oder gleichwertig geschützt werden. Ein Verlust des Nachweises ist auch im Betrieb zu erkennen; die
-Prüfintervalle und die maximal zulässige Erkennungslatenz sind Bestandteil des Schutzprofils. Open PEP darf keine
-absolute Sicherheit außerhalb der dokumentierten Vertrauensgrenzen zusichern.
+Prüfintervalle und die Erkennungslatenz sind Bestandteil des Schutzprofils und halten die Grenze aus LH-QA-03 ein. Open
+PEP darf keine absolute Sicherheit außerhalb der dokumentierten Vertrauensgrenzen zusichern.
 
 **Akzeptanzkriterien:**
 
@@ -371,25 +382,25 @@ nur die eigene Durchsetzung nach.
 
 **Beschreibung:** Open PEP muss Gültigkeitsgrenzen und verfügbare Invalidierungssignale beachten. Für laufende Zugriffe
 muss die unterstützte Beendigung nachgewiesen werden; nicht beendbare Zugriffe sind als verbleibende Exposition
-auszuweisen. Für Offline-Token-Profile ist die maximale Restgültigkeit einschließlich zulässiger Zeitabweichung
-auszuweisen; ein sofortiger Entzug darf ohne geeigneten Mechanismus nicht zugesichert werden. Im Tokenprofil endet die
-Gültigkeit der Freigabe mit dem Ablauf des Tokens zuzüglich der zulässigen Uhrabweichung. Für dynamische Profile sind
-Invalidierungen, Neubewertung und laufende Zugriffe nach dem jeweiligen Vertrag zu behandeln. Neue Zugriffe, laufende
-Übertragung und bereits ausgelöste Zieloperationen sind getrennt zu bewerten. Eine geschlossene Proxy-Verbindung beweist
-keine Beendigung der Zieloperation. Für jedes Profil sind Auslöser, Beginn und Ende der Entzugsfrist, Verhalten bei
-fehlenden oder verspäteten Signalen sowie der Umgang mit getrennten Replikaten festzulegen. Bei Offline-Tokens ist die
-Frist ab letzter möglicher Ausstellung mit alten Rechten von der vorgelagerten Provisionierungsdauer zu unterscheiden.
-Bei dynamischen Profilen muss Verlust der erforderlichen Aktualität neue Zugriffe sperren. Ein abgelaufener Zugriff darf
-nicht durch Wiederverbindung fortgesetzt werden.
+auszuweisen. Im Tokenprofil ist die maximale Restgültigkeit einschließlich zulässiger Zeitabweichung auszuweisen; ein
+sofortiger Entzug darf ohne geeigneten Mechanismus nicht zugesichert werden. Im Tokenprofil endet die Gültigkeit der
+Freigabe mit dem Ablauf des Tokens zuzüglich der zulässigen Uhrabweichung. Im Profil mit externer Entscheidung und im
+BLF-Profil sind Invalidierungen, Neubewertung und laufende Zugriffe nach dem jeweiligen Vertrag zu behandeln. Neue
+Zugriffe, laufende Übertragung und bereits ausgelöste Zieloperationen sind getrennt zu bewerten. Eine geschlossene
+Proxy-Verbindung beweist keine Beendigung der Zieloperation. Für jedes Profil sind Auslöser, Beginn und Ende der
+Entzugsfrist, Verhalten bei fehlenden oder verspäteten Signalen sowie der Umgang mit getrennten Replikaten festzulegen.
+Im Tokenprofil ist die Frist ab letzter möglicher Ausstellung mit alten Rechten von der vorgelagerten
+Provisionierungsdauer zu unterscheiden. In beiden muss Verlust der erforderlichen Aktualität neue Zugriffe sperren. Ein
+abgelaufener Zugriff darf nicht durch Wiederverbindung fortgesetzt werden.
 
 Im BLF-Profil darf Open PEP die Gültigkeitsgrenze der Entscheidung nicht selbst verlängern. Es muss die Nutzung
 spätestens an dieser Grenze beenden, soweit sie seiner Kontrolle unterliegt, auch ohne zugestellte Invalidierung.
-Benachrichtigungen sind anhand ihrer Kennung und monotonen Sequenz idempotent und geordnet zu verarbeiten. Ältere
-Meldungen dürfen keine Einschränkung aufheben. Eine neue Entscheidung zur Fortsetzung ist nur nach dem BLF-Vertrag
-zulässig; eine Neubewertung nach Invalidierung verlängert die alte Frist nicht. Beendigung und Einschränkung sind
-entsprechend nachgewiesener Fähigkeiten umzusetzen; dauerhafte Zieländerungen bleiben Aufgabe der dafür zuständigen
-BLF-Komponente. Empfang, Bestätigung und verifizierte Wirkung sind getrennt zu melden. Unbekannte Wirkung darf nicht als
-Erfolg gelten; Wiederholung einer Beendigung nur bei nachgewiesener Idempotenz oder nach vertraglicher Zustandsklärung.
+Wiederholte Benachrichtigungen wirken nicht doppelt, und verspätete werden als älter erkannt. Ältere Meldungen dürfen
+keine Einschränkung aufheben. Eine neue Entscheidung zur Fortsetzung ist nur nach dem BLF-Vertrag zulässig; eine
+Neubewertung nach Invalidierung verlängert die alte Frist nicht. Beendigung und Einschränkung sind entsprechend
+nachgewiesener Fähigkeiten umzusetzen; dauerhafte Zieländerungen bleiben Aufgabe der dafür zuständigen BLF-Komponente.
+Empfang, Bestätigung und verifizierte Wirkung sind getrennt zu melden. Unbekannte Wirkung darf nicht als Erfolg gelten;
+Wiederholung einer Beendigung nur bei nachgewiesener Idempotenz oder nach vertraglicher Zustandsklärung.
 
 Der PEP muss eine aktuelle Invalidierungsmitteilung gemäß ihrer Maßnahme durchsetzen; ältere oder doppelte Mitteilungen
 dürfen die Wirkung nicht zurücknehmen. Eine bloße Zustellbestätigung ist kein Beendigungsnachweis. Bleibt die
@@ -417,8 +428,10 @@ Beendigung ausweisen; der autoritative Zustandsübergang liegt beim BLF.
 verfügbarer Entscheidungsinstanz den betroffenen Zugriff verweigern. Überlast und erschöpfte Ressourcen werden je
 Schutzprofil behandelt; erforderliche Prüfungen dürfen nicht übersprungen werden. Bei Ausfall der Auditierung werden
 nachweispflichtige Zugriffe verweigert; andere Zugriffe bleiben zulässig, und die Nachweislücke wird ausgewiesen. Eine
-Weiterleitung ohne erforderliche Prüfung ist auch zur Wahrung der Verfügbarkeit unzulässig. Unabhängige Profile dürfen
-nur bei weiterhin nachgewiesener Schutzfähigkeit betrieben werden.
+Weiterleitung ohne erforderliche Prüfung ist auch zur Wahrung der Verfügbarkeit unzulässig. Fällt ein Replikat aus,
+arbeiten die übrigen abgestimmten Replikate weiter; ist keines verfügbar, wird verweigert. Einen prozentualen
+Verfügbarkeitswert sagt Open PEP nicht zu. Unabhängige Profile dürfen nur bei weiterhin nachgewiesener Schutzfähigkeit
+betrieben werden.
 
 **Akzeptanzkriterien:**
 
@@ -426,6 +439,8 @@ nur bei weiterhin nachgewiesener Schutzfähigkeit betrieben werden.
   Entscheidung wird durchgesetzt.
 - **Boundary:** Gegeben: ein Schutzbereich mit lokaler Entscheidung. Wenn: ein lokal prüfbares Token ohne externe
   Laufzeitabhängigkeit vorliegt. Dann: nur das ausdrücklich konfigurierte lokale Profil wird genutzt.
+- **Boundary:** Gegeben: mehrere abgestimmte Replikate. Wenn: eines ausfällt. Dann: die übrigen geben weiter nach
+  denselben Regeln frei; ohne verfügbares Replikat erreicht kein Zugriff das Ziel.
 - **Negative:** Gegeben: ein Schutzbereich mit externer Entscheidungsinstanz. Wenn: ein erforderlicher PDP ausfällt.
   Dann: kein Rückfall auf ein schwächeres Profil erfolgt.
 - **Negative:** Gegeben: eine ausgefallene Auditierung. Wenn: ein nachweispflichtiger Zugriff angefordert wird. Dann: er
@@ -471,19 +486,19 @@ Weiterleitung und Ergebnis erzeugt einen unklaren Ausgang, der nach Wiederanlauf
 Auditdaten dürfen keine Autorisierungsgeheimnisse enthalten; Zugriff, Aufbewahrung und Löschung sind festzulegen.
 
 Im BLF-Profil führt der BLF den autoritativen Entscheidungssatz und Zugriffszustand. Open PEP meldet dem BLF
-tatsächliche Beobachtungen mit gebundener Entscheidung, Zugriff und zugrunde liegender Sequenz. Veraltete Berichte
+tatsächliche Beobachtungen mit gebundener Entscheidung, Zugriff und dem Stand, auf dem sie beruhen. Veraltete Berichte
 dürfen keine Invalidierung aufheben oder eine Beendigung bestätigen. Der PEP führt keinen zweiten autoritativen
 Entscheidungssatz. Nachweise enthalten keine Kontextwerte, Rohdaten von Sicherheitsinformationen oder Nachweisen,
 Tokens, Signaturen oder Zugangsdaten; zulässig sind erforderliche Kennungen, Zustände und Prüfwerte.
 
 Weist der BLF einen Bericht als veraltet zurück, muss der PEP den autoritativen Stand abgleichen; er darf den alten
-Bericht weder als Erfolg werten noch durch bloßes Ersetzen der Sequenz erneut als aktuelle Beobachtung ausgeben. Ein
+Bericht weder als Erfolg werten noch durch bloßes Ändern der Standangabe erneut als aktuelle Beobachtung ausgeben. Ein
 neuer Bericht erfordert eine dem aktuellen Stand zuordenbare Beobachtung.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Gegeben: ein eröffneter BLF-Zugriff. Wenn: eine Auflage nachgewiesen wird. Dann: wird die Beobachtung
-  mit Zugriff, Entscheidung und Sequenz gemeldet.
+  mit Zugriff, Entscheidung und zugrunde liegendem Stand gemeldet.
 - **Happy Path:** Gegeben: ein erlaubter Zugriff im Tokenprofil. Wenn: er weitergeleitet und beendet wird. Dann:
   Entscheidung, Beginn, Weiterleitung und Ergebnis sind korrelierbar nachgewiesen.
 - **Boundary:** Gegeben: ein Absturz zwischen Weiterleitung und Ergebnis. Wenn: Open PEP wieder anläuft. Dann: der
@@ -509,17 +524,17 @@ unterstützt gelten.
 
 **Akzeptanzkriterien:**
 
-- **Happy Path:** Gegeben: eine Sidecar-Installation. Wenn: die Schutzvertragsfälle ausgeführt werden. Dann: alle
-  anwendbaren Pflichtfälle bestehen.
-- **Boundary:** Gegeben: eine eingebettete Integration. Wenn: die Schutzvertragsfälle ausgeführt werden. Dann: dieselben
+- **Happy Path:** Gegeben: eine Sidecar-Installation. Wenn: die Pflichtfälle ausgeführt werden. Dann: alle anwendbaren
+  Pflichtfälle bestehen.
+- **Boundary:** Gegeben: eine eingebettete Integration. Wenn: die Pflichtfälle ausgeführt werden. Dann: dieselben
   Schutzanforderungen gelten; für Prüfungen des Anwendungsservers liegt der Nachweis des Betreibers vor.
 - **Negative:** Gegeben: eine Deployment-Variante, der eine Pflichtfähigkeit oder ein erforderlicher Nachweis des
   Betreibers fehlt. Wenn: sie freigegeben werden soll. Dann: sie wird für das betroffene Schutzprofil nicht freigegeben.
 
 Eigenständiger HTTP-Proxy:
 
-- **Happy Path:** Gegeben: ein Proxy vor einem Ziel auf einem anderen Host. Wenn: die Schutzvertragsfälle ausgeführt
-  werden. Dann: alle anwendbaren Pflichtfälle bestehen.
+- **Happy Path:** Gegeben: ein Proxy vor einem Ziel auf einem anderen Host. Wenn: die Pflichtfälle ausgeführt werden.
+  Dann: alle anwendbaren Pflichtfälle bestehen.
 - **Boundary:** Gegeben: ein Proxy vor mehreren Zielen mit unterschiedlichen Schutzregeln. Wenn: eine Anfrage eingeht.
   Dann: es gilt nur die Schutzregel ihres Ziels.
 - **Negative:** Gegeben: ein Ziel hinter dem Proxy. Wenn: ein Aufrufer das Ziel am Proxy vorbei direkt aufruft. Dann:
@@ -566,15 +581,16 @@ Zielzugriff eröffnen. Nach Neustart muss der aktuelle verbindliche Schutzstand 
 Invalidierungen und offener Nachweise festgestellt werden. Fehlende Aktualität sperrt betroffene Profile; die
 Bereitschaftsmeldung allein ersetzt keine Durchsetzung.
 
-Im BLF-Profil sind Epoche, Restore-Sperre und autoritativer Zugriffszustand des BLF zu respektieren. Open PEP darf keine
-Sperre eigenständig freigeben. Auf Inventaranfrage sind laufende Zugriffe vollständig und korrekt zu melden; unbekannte
-oder aus älterer Epoche stammende Zugriffe sind nach BLF-Anweisung einzuschränken oder zu beenden. Ist der Bestand nach
-Neustart nicht rekonstruierbar, sind Nachweislücke und mögliche Exposition zu melden; keine neue betroffene Freigabe
-ohne sicheren Stand. Schutzmaßnahmen und Berichte bleiben auch während einer Freigabesperre möglich.
+Im BLF-Profil sind eine Freigabesperre nach Wiederherstellung und der autoritative Zugriffszustand des BLF zu
+respektieren. Open PEP darf keine Sperre eigenständig freigeben. Auf Inventaranfrage sind laufende Zugriffe vollständig
+und korrekt zu melden; dem BLF unbekannte oder vor einer Wiederherstellung eröffnete Zugriffe sind nach BLF-Anweisung
+einzuschränken oder zu beenden. Ist der Bestand nach Neustart nicht rekonstruierbar, sind Nachweislücke und mögliche
+Exposition zu melden; keine neue betroffene Freigabe ohne sicheren Stand. Schutzmaßnahmen und Berichte bleiben auch
+während einer Freigabesperre möglich.
 
 Nach einer BLF-seitigen Wiederherstellung einer Vertrauensankersperre darf der PEP keine darauf beruhende alte Freigabe
-weiterverwenden. Die Ablage, atomare Auditierung, Wiederherstellung und Idempotenz der Schutzoperation selbst bleiben
-ausschließlich BLF-Verantwortung.
+weiterverwenden. Die Schutzoperation selbst, ihr Nachweis und ihre Wiederherstellung bleiben ausschließlich
+BLF-Verantwortung.
 
 **Akzeptanzkriterien:**
 
@@ -582,10 +598,10 @@ ausschließlich BLF-Verantwortung.
   sie nur nachweisbar bereite Profile.
 - **Boundary:** Gegeben: ein Neustart im Tokenprofil. Wenn: Vertrauensanker oder Schutzkonfiguration noch nicht aktuell
   vorliegen. Dann: das Profil ist nicht bereit und gibt nichts frei, auch wenn der Prozess läuft.
-- **Boundary:** Gegeben: eine BLF-Restore-Sperre. Wenn: eine Inventaranfrage oder Schutzmaßnahme eintrifft. Dann: wird
-  sie verarbeitet, ohne neue Freigaben zu eröffnen.
-- **Negative:** Gegeben: ein laufender Zugriff aus älterer Epoche. Wenn: der Bestand abgeglichen wird. Dann: keine
-  Fortsetzung auf Grundlage der alten Entscheidung.
+- **Boundary:** Gegeben: eine Freigabesperre des BLF nach Wiederherstellung. Wenn: eine Inventaranfrage oder
+  Schutzmaßnahme eintrifft. Dann: wird sie verarbeitet, ohne neue Freigaben zu eröffnen.
+- **Negative:** Gegeben: ein laufender Zugriff, der vor einer Wiederherstellung des BLF eröffnet wurde. Wenn: der
+  Bestand abgeglichen wird. Dann: keine Fortsetzung auf Grundlage der alten Entscheidung.
 
 **Out-of-Scope:** Wiederherstellung externer IAM-Datenbanken.
 
@@ -627,8 +643,8 @@ ihre eigenen Verträge geprüft.
 
 **Akzeptanzkriterien:**
 
-- **Happy Path:** Gegeben: ein HTTP-Adapter. Wenn: die Pflichtvertragsfälle ausgeführt werden. Dann: Konformität wird
-  nur bei bestandenen Fällen ausgewiesen.
+- **Happy Path:** Gegeben: ein HTTP-Adapter. Wenn: die Pflichtfälle ausgeführt werden. Dann: Konformität wird nur bei
+  bestandenen Fällen ausgewiesen.
 - **Boundary:** Gegeben: ein Adapter mit ausgewiesenen Fähigkeiten. Wenn: ein Streaming-Aufruf zusätzliche Fähigkeiten
   erfordert. Dann: er wird nur bei nachgewiesenen Fähigkeiten zugelassen.
 - **Negative:** Gegeben: ein Schutzprofil mit einer Pflichtfähigkeit. Wenn: ein Adapter eine nicht nachgewiesene
@@ -740,6 +756,27 @@ fachliche Auswahl zulässiger Daten bleibt beim Backend oder einer dafür zustä
 
 ---
 
+### LH-FA-24 — Testkit
+
+**Beschreibung:** Das Projekt liefert ein Testkit, mit dem Adapter und Kompositionen ihre Pflichtfälle unabhängig vom
+Projekt nachweisen. Es enthält je Pflichtfall mindestens einen Positiv- und einen Negativfall, soweit der Pflichtfall
+beide Ausgänge kennt, und weist aus, welche Pflichtfälle geprüft, nicht bestanden oder nicht geprüft sind. Eigenschaften
+des echten Ziels, insbesondere die Nichtumgehbarkeit, belegt ein Lauf gegen das simulierte Ziel nicht; diesen Nachweis
+führt der Betreiber am echten Ziel.
+
+**Akzeptanzkriterien:**
+
+- **Happy Path:** Gegeben: ein außerhalb des Projekts entwickelter konformer Adapter. Wenn: das Testkit ausgeführt wird.
+  Dann: alle anwendbaren Pflichtfälle bestehen und der Bericht nennt Adapterversion und geprüfte Fälle.
+- **Boundary:** Gegeben: ein Pflichtfall, der nur am echten Ziel nachweisbar ist. Wenn: das Testkit gegen das simulierte
+  Ziel läuft. Dann: der Bericht weist ihn als nicht geprüft aus, nicht als bestanden.
+- **Negative:** Gegeben: absichtlich fehlerhafte Adapter, darunter einer, der eine Verweigerung verschluckt. Wenn: das
+  Testkit ausgeführt wird. Dann: jeder von ihnen fällt durch.
+
+**Out-of-Scope:** Zertifizierung fremder Adapter durch das Projekt.
+
+---
+
 ## 4. Nichtfunktionale Anforderungen und Randbedingungen
 
 ### LH-QA-01 — Sicherheit und vollständige Vermittlung
@@ -751,18 +788,22 @@ fachliche Auswahl zulässiger Daten bleibt beim Backend oder einer dafür zustä
 
 ### LH-QA-02 — Performance und Skalierung
 
-- **Anforderung:** Eine Instanz der Referenzkompositionen Sidecar und eigenständiger HTTP-Proxy mit 2 vCPU und 512 MiB
-  Arbeitsspeicher verarbeitet 1000 Anfragen je Sekunde mit 4 KiB Nutzdaten. Die zusätzliche Latenz beträgt dabei mit
-  lokaler Entscheidung höchstens 5 ms (p95) und 15 ms (p99), mit externer Entscheidung höchstens 10 ms (p95) und 25 ms
-  (p99), jeweils ohne die Antwortzeit der externen Entscheidungsinstanz.
-- **Messmethode:** Reproduzierbare Lasttests mit lokaler und externer Entscheidung, einschließlich Überlast; drei Läufe
-  von je 10 Minuten nach Aufwärmen, jeder Lauf hält die Grenzwerte ein. Die Messumgebung ist im Nachweis dokumentiert.
+- **Anforderung:** Eine Instanz jeder Referenzkomposition mit 2 vCPU und 512 MiB Arbeitsspeicher, bei der eingebetteten
+  Integration zuzüglich des Bedarfs der Beispielanwendung, verarbeitet 1000 Anfragen je Sekunde mit 4 KiB Nutzdaten. Die
+  zusätzliche Latenz beträgt dabei mit lokaler Entscheidung höchstens 5 ms (p95) und 15 ms (p99), mit externer
+  Entscheidung höchstens 10 ms (p95) und 25 ms (p99), jeweils ohne die Antwortzeit der externen Entscheidungsinstanz
+  oder des BLF und einschließlich des dauerhaften Nachweisbeginns. Bei Überlast darf Open PEP Zugriffe abweisen, aber
+  keinen ungeprüft durchlassen.
+- **Messmethode:** Die zusätzliche Latenz ist die Differenz zum direkten Aufruf desselben Ziels, gemessen beim Aufrufer.
+  Drei Läufe von je 10 Minuten nach Aufwärmen mit lokaler und mit externer Entscheidung; jeder Lauf hält die Grenzwerte
+  ein. Getrennt davon ein Überlasttest mit 2000 Anfragen je Sekunde, für den die Latenzgrenzen nicht gelten.
+  Messumgebung und Prozessor sind im Nachweis dokumentiert.
 
 ### LH-QA-03 — Resilienz und Entzug
 
 - **Anforderung:** Fehler dürfen keine zusätzlichen Zugriffe eröffnen. Es gelten die Grenzwerte der folgenden Tabelle.
-  Die Abnahme eines Schutzprofils ist gesperrt, solange für dieses Profil erforderliche Aktualitäts-, Erkennungs- oder
-  Entzugsfristen, die die Tabelle nicht nennt, einschließlich Messbeginn und Messende nicht verbindlich festgelegt sind.
+  Weitere Fristen, die ein Schutzprofil braucht, gibt der Auftraggeber mit Messbeginn und Messende frei; sie werden in
+  die Tabelle aufgenommen, und bis dahin ist die Abnahme dieses Schutzprofils gesperrt.
 - **Messmethode:** Ausfall-, Zeitgrenzen-, Wiederanlauf- und Invalidierungstests.
 
 | Größe | Grenzwert | Messbeginn | Messende |
@@ -771,8 +812,18 @@ fachliche Auswahl zulässiger Daten bleibt beim Backend oder einer dafür zustä
 | Token-Lebensdauer | höchstens 15 min | Ausstellung des Tokens | Ablauf des Tokens |
 | Zulässige Uhrabweichung | höchstens 5 s | — | — |
 | Entzug im Tokenprofil | Ablauf des Tokens zuzüglich 5 s | letzte mögliche Ausstellung mit alten Rechten | Ende der vom PEP kontrollierten Nutzung |
-| Entzug im BLF-Profil, neue Zugriffe | sofort | Commit der Invalidierung beim BLF | Ablehnung der nächsten BLF-Eröffnung |
-| Entzug im BLF-Profil, laufende Zugriffe | höchstens 60 s, danach unbekannte Wirkung | Anforderung der Beendigung durch den BLF | verifizierte Beendigung |
+| Zurückgezogener Schlüssel bei erreichbarer Schlüsselquelle | nach höchstens 5 min unwirksam | Rückzug an der Schlüsselquelle | erste Ablehnung eines damit signierten Tokens |
+| Ausfall der Schlüsselquelle | höchstens 1 h überbrückt, danach Verweigerung | letzter erfolgreicher Abruf | Ende der Nutzung der zuletzt abgerufenen Schlüssel |
+| Verlorener Nachweis der Nichtumgehbarkeit | binnen 5 min erkannt | Entstehen des Umgehungswegs | Sperre der betroffenen Freigaben und Meldung |
+| Gültigkeit einer externen Entscheidung | höchstens 5 min | Eingang der Entscheidung | Ende der vom PEP kontrollierten Nutzung |
+| Dauer der BLF-Eröffnung | höchstens 2 s, danach Verweigerung | Absenden der BLF-Eröffnung | Eingang der Bestätigung |
+| Entzug im BLF-Profil, neue Zugriffe | kein Zugriff nach dem Messbeginn | Commit der Invalidierung beim BLF | Ablehnung jeder danach begonnenen BLF-Eröffnung |
+| Entzug im BLF-Profil, Beginn der Beendigung | höchstens 1 s | Eingang der Mitteilung bei Open PEP | Auslösen der Beendigung |
+| Entzug im BLF-Profil, laufende Zugriffe | höchstens 60 s; danach im Betrieb unbekannte Wirkung, in der Abnahme nicht bestanden | Anforderung der Beendigung durch den BLF | verifizierte Beendigung |
+
+Die Zeit vom Commit einer Invalidierung bis zum Eingang der Mitteilung verantwortet der BLF. Bleibt die Mitteilung aus,
+endet die vom PEP kontrollierte Nutzung an der Gültigkeitsgrenze. Der Grenzwert für laufende Zugriffe gilt für Adapter
+mit nachgewiesener Beendigungsfähigkeit; ohne sie gilt LH-FA-12.
 
 ### LH-QA-04 — Datenschutz
 
@@ -805,11 +856,11 @@ fachliche Auswahl zulässiger Daten bleibt beim Backend oder einer dafür zustä
 
 ### LH-QA-08 — Begrenzter Ressourcenverbrauch
 
-- **Anforderung:** Jedes unterstützte Protokollprofil hat verbindliche Grenzen für Nachrichtengröße, parallele Zugriffe,
-  Warteschlangen, Zeitüberschreitungen und Nachweispuffer; jede Grenze hat einen festgelegten Standardwert und ist
-  konfigurierbar. Sind die Grenzen für parallele Zugriffe und Warteschlange erreicht, werden weitere Zugriffe
-  abgewiesen; bei vollem Nachweispuffer entstehen keine neuen nachweispflichtigen Zugriffe. Überschreitungen dürfen
-  keine ungeprüfte Freigabe bewirken.
+- **Anforderung:** Jeder Driving Adapter hat für jedes unterstützte Protokoll verbindliche Grenzen für Nachrichtengröße,
+  parallele Zugriffe, Warteschlangen, Zeitüberschreitungen und Nachweispuffer; jede Grenze hat einen festgelegten
+  Standardwert und ist konfigurierbar. Sind die Grenzen für parallele Zugriffe und Warteschlange erreicht, werden
+  weitere Zugriffe abgewiesen; bei vollem Nachweispuffer entstehen keine neuen nachweispflichtigen Zugriffe.
+  Überschreitungen dürfen keine ungeprüfte Freigabe bewirken.
 - **Messmethode:** Grenzwert- und Überlasttests einschließlich langsamer Aufrufer, erschöpfter Puffer und Wiederanlauf;
   keine geschützte Weiterleitung ohne gültige Entscheidung.
 
@@ -841,9 +892,11 @@ fachliche Auswahl zulässiger Daten bleibt beim Backend oder einer dafür zustä
 ### LH-RB-03 — Kubernetes
 
 - **Art:** technisch
-- **Vorgabe:** Kubernetes ist als Zielumgebung zu unterstützen. Ein Sidecar allein gilt nicht als Sicherheitsgrenze;
-  insbesondere ist der gemeinsame Netzwerk-Namespace des Pods zu berücksichtigen.
-- **Nachweis:** Deployment- und Umgehungstests einschließlich alternativer Ports und interner Aufrufwege.
+- **Vorgabe:** Kubernetes ist als Zielumgebung in den Minor-Versionen zu unterstützen, die das Kubernetes-Projekt zum
+  Zeitpunkt eines Releases pflegt. Ein Sidecar allein gilt nicht als Sicherheitsgrenze; insbesondere ist der gemeinsame
+  Netzwerk-Namespace des Pods zu berücksichtigen.
+- **Nachweis:** Deployment- und Umgehungstests je unterstützter Version einschließlich alternativer Ports und interner
+  Aufrufwege.
 
 ### LH-RB-04 — Lizenz
 
@@ -854,7 +907,8 @@ fachliche Auswahl zulässiger Daten bleibt beim Backend oder einer dafür zustä
 ### LH-RB-05 — Plattform
 
 - **Art:** technisch
-- **Vorgabe:** Der wiederverwendbare Kern ist in Anlehnung an die IDA-Projekte in Kotlin/JVM umgesetzt.
+- **Vorgabe:** Der wiederverwendbare Kern ist in Anlehnung an die IDA-Projekte in Kotlin/JVM umgesetzt. Jedes Release
+  unterstützt die zwei jüngsten JDK-LTS-Versionen sowie die aktuelle und die vorherige Kotlin-Minor-Version.
 - **Nachweis:** Build-/Kompatibilitätsmatrix der unterstützten Laufzeitversionen.
 
 ### LH-RB-06 — Hexagonale Architektur
@@ -898,6 +952,10 @@ fachliche Auswahl zulässiger Daten bleibt beim Backend oder einer dafür zustä
 | PDP                   | Policy Decision Point; ermittelt Zugriffsentscheidungen                            |
 | Principal             | Durch Aussteller und Kennung eindeutig gebundene Identität eines Aufrufers oder einer technischen Komponente, auch des PEP |
 | Subjekt | Person oder Workload, über deren Zugriff entschieden wird; nicht notwendig der Aufrufer |
+| Schutzprofil | Freigegebene Kombination aus Nachweisprüfung, Entscheidungsweg, Auflagen und Fristen für einen Schutzbereich |
+| Pflichtprofil | Schutzprofil, ohne dessen Abnahme Open PEP nicht abgenommen ist |
+| Pflichtfall | Akzeptanzkriterium aus LH-FA-01 bis LH-FA-23, das auf ein Schutzprofil oder eine Komposition anwendbar ist; im BLF-Profil zusätzlich die Vertragsfälle aus LH-FA-19 |
+| Zugriff | Eine Anfrage samt ihrer Antwort; eine WebSocket-Verbindung oder ein gRPC-Aufruf einschließlich seines Stroms zählt als ein Zugriff |
 | Schutzbereich         | Menge der Ressourcen, Aktionen und Aufrufwege mit definiertem Schutzvertrag        |
 | Auflage               | Bedingung oder Maßnahme einer Zugriffsentscheidung; Pflichtauflage, soweit die Entscheidung sie als verpflichtend kennzeichnet |
 | Sidecar               | Begleitcontainer im selben Pod wie die geschützte Anwendung                        |

@@ -81,9 +81,8 @@ are defined in the [requirements specification](spec/lastenheft.md).
 
 ## Project status
 
-- The [requirements specification](spec/lastenheft.md) is a draft (version 0.1.0) and has not been accepted. Open points
-  include some deadlines, the definition of central terms and the supported runtime versions. The load limits it
-  contains have not been measured yet.
+- The [requirements specification](spec/lastenheft.md) is a draft (version 0.1.0) and has not been accepted. Its
+  load limits have not been measured yet, and the retention periods still need a data protection review.
 - The [technical specification](spec/specification.md) covers the connection to the BLF and the default limits.
 - The [architecture view](spec/architecture.md) describes components, ports, sequences and failure behaviour.
 - The choice of a framework in hexagonal architecture exists as a

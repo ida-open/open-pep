@@ -34,7 +34,8 @@ Verfeinert [LH-FA-06](lastenheft.md#lh-fa-06--blf-integration).
 
 ### LH-FA-07.a — Ablauf der Zugriffseröffnung
 
-Verfeinert [LH-FA-07](lastenheft.md#lh-fa-07--durchsetzung-von-entscheidungen).
+Verfeinert [LH-FA-07](lastenheft.md#lh-fa-07--durchsetzung-von-entscheidungen). Jeder Zugriff im Sinne des Lastenhefts
+trägt genau eine `accessId`.
 
 **Eingabe:** Anfrage mit `accessId`. **Ausgabe:** Weiterleitung oder Verweigerung. **Schritte:**
 

@@ -81,9 +81,8 @@ rückgängig machen. Umfang und Grenzen legt das [Lastenheft](spec/lastenheft.md
 
 ## Stand des Projekts
 
-- Das [Lastenheft](spec/lastenheft.md) ist ein Entwurf (Version 0.1.0) und nicht abgenommen. Offen sind unter anderem
-  einige Fristen, die Definition zentraler Begriffe und die unterstützten Laufzeitversionen. Die enthaltenen Lastwerte
-  sind noch nicht gemessen.
+- Das [Lastenheft](spec/lastenheft.md) ist ein Entwurf (Version 0.1.0) und nicht abgenommen. Die Lastwerte sind
+  noch nicht gemessen, und die Aufbewahrungsfristen brauchen noch eine Datenschutzprüfung.
 - Die [Spezifikation](spec/specification.md) behandelt die Anbindung an den BLF und die Standardwerte der Grenzen.
 - Die [Architektur](spec/architecture.md) beschreibt Komponenten, Ports, Abläufe und Fehlerverhalten.
 - Die Wahl eines Frameworks in hexagonaler Architektur liegt als
