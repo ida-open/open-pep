@@ -1,4 +1,4 @@
-# Spezifikation — <Projektname>
+# Spezifikation — Open PEP
 
 **Bezug zum Lastenheft:** Diese Spezifikation präzisiert die in
 `spec/lastenheft.md` formulierten Anforderungen (`LH-*`-IDs). Bei
@@ -18,16 +18,104 @@ Lastenheft-IDs (Baseline-Regelwerk `grundlagen-source-precedence.md`
 §ID-Schema als Klammer). Was **keine** einzelne Lastenheft-ID verfeinert,
 trägt eine `SPEC-<NNN>` — siehe §2 bis §7.
 
+Die folgenden Verfeinerungen gelten für das BLF-Profil. Kennungen des Vertragsgebers sind mit „Open IAM“ gekennzeichnet;
+Version und Fundstelle stehen in `SPEC-013`.
 
+### LH-FA-06.a — Schnittstellen des BLF
 
-### LH-FA-01.a — Algorithmus für <…>
+Verfeinert [LH-FA-06](lastenheft.md#lh-fa-06--blf-integration).
 
-**Eingabe:** <…>. **Ausgabe:** <…>. **Schritte:**
+- `AccessDecisionPort`: Entscheidung anfordern (`decide`) und Vorbedingungen nachweisen (`fulfil`).
+- `EnforcementPort`: Zugriff eröffnen (`open`), Stand lesen (`status`), Nachweise und Wirkungen melden (`report`).
+- `EnforcementPointNotifier`: nimmt Mitteilungen (`notify`) und Bestandsanfragen (`requestInventory`) des BLF entgegen;
+  Open PEP stellt die Gegenseite bereit.
+- Registrierung und Freigabe laufen über `EnforcementPointPort` des BLF; Open PEP genehmigt sich keine Fähigkeiten
+  selbst.
 
-1. <…>
-2. <…>
+### LH-FA-07.a — Ablauf der Zugriffseröffnung
 
-**Komplexität:** <O(n log n)>, **Fehlermodi:** <…>.
+Verfeinert [LH-FA-07](lastenheft.md#lh-fa-07--durchsetzung-von-entscheidungen).
+
+**Eingabe:** Anfrage mit `accessId`. **Ausgabe:** Weiterleitung oder Verweigerung. **Schritte:**
+
+1. `decide` aufrufen. Nur `PERMIT` ist eine ausführbare Erlaubnis; bei `CONDITIONAL` folgt zuerst LH-FA-08.a.
+2. `open` mit `decisionId`, `accessId` und `bindingDigest` aufrufen. `open` eröffnet den Zugriff beim BLF und dient
+   nicht als vorgezogene oder wiederholte Prüfung; nach unklarem Ausgang klärt `status` den Stand.
+3. Bei `ALLOWED` gelten die gelieferten Werte `sequence` und `validUntil`; vor der Weiterleitung `validUntil` erneut
+   prüfen.
+4. Bei `REFUSED`, unklarem Ausgang oder Nichterreichbarkeit nicht weiterleiten.
+5. Nach dem ordentlichen Ende einen Bericht der Art `CLOSED` über `report` senden, auch wenn der Zugriff nach `open`
+   nicht weitergeleitet wurde.
+
+**Fehlermodi:** Eine committete Invalidierung ohne zugestellte Mitteilung ergibt `REFUSED` mit `DECISION_INVALIDATED`;
+eine abweichende Bindung ergibt `DECISION_BINDING_MISMATCH`. Ergebnisse von `simulate` haben keine `decisionId` und sind
+nie ausführbar.
+
+### LH-FA-08.a — Auflagen nach Phase
+
+Verfeinert [LH-FA-08](lastenheft.md#lh-fa-08--verpflichtende-auflagen).
+
+| Phase | Bedeutung im Lastenheft | Nachweis | Bei Verletzung |
+|---|---|---|---|
+| `PRE` | Vorbedingung | `fulfil`, vor `open` | keine Eröffnung |
+| `CONTINUOUS` | begleitende Auflage | `report` | vertragliche Maßnahme (`onFailure`) |
+| `POST` | nachgelagerte Auflage | `report` innerhalb von `deadline` | `OBLIGATION_VIOLATED` |
+| `ON_EVENT` | ereignisbezogene Auflage | `report` | vertragliche Maßnahme |
+
+`CONTINUOUS` und `ON_EVENT` setzen die registrierte Fähigkeit `terminate` voraus. Einträge in `advice` sind Hinweise
+ohne Pflichtwirkung.
+
+### LH-FA-12.a — Mitteilungen, Ablauf und Beendigung
+
+Verfeinert [LH-FA-12](lastenheft.md#lh-fa-12--gültigkeit-entzug-und-neubewertung).
+
+1. Eine Mitteilung wird über `noticeId` als Wiederholung erkannt und über `sequence` geordnet; eine kleinere `sequence`
+   als die zuletzt verarbeitete bleibt wirkungslos.
+2. `TERMINATE` beendet, `RESTRICT` schränkt ein, je nach nachgewiesener Fähigkeit. `DURABLE` übernimmt der
+   `RevocationHandler` des BLF.
+3. Mit Erreichen von `validUntil` endet die vom PEP kontrollierte Nutzung auch ohne Mitteilung.
+4. `TERMINATION_CONFIRMED` meldet die Bestätigung, `TERMINATION_VERIFIED` die nachgewiesene Wirkung. Bleibt die
+   Verifikation bis zur vertraglichen Frist aus, gilt `EFFECT_UNKNOWN`; nach `TERMINATED_VERIFIED` führt allein die
+   Verifikation.
+
+### LH-FA-15.a — Durchsetzungsberichte
+
+Verfeinert [LH-FA-15](lastenheft.md#lh-fa-15--audit-und-durchsetzungsnachweis).
+
+Jeder Bericht über `EnforcementPort.report` trägt `accessId`, `decisionId`, `bindingDigest`, `basedOnSequence` und
+`observedAt`. Bei `ENFORCEMENT_REPORT_STALE` liest der PEP den Stand über `status`. Ein neuer Bericht braucht eine neue
+Beobachtung; das Ersetzen von `basedOnSequence` im alten Bericht genügt nicht.
+
+### LH-FA-18.a — Bestandsabgleich und Epoche
+
+Verfeinert [LH-FA-18](lastenheft.md#lh-fa-18--betriebsbereitschaft-und-wiederanlauf).
+
+Auf `requestInventory` meldet der PEP jeden laufenden Zugriff mit einem Bericht der Art `INVENTORY`. Zugriffe, die dem
+BLF unbekannt sind oder aus einer älteren `epoch` stammen, werden nach dessen Anweisung eingeschränkt oder beendet.
+Solange `EXTERNAL_RELEASE_LOCKED` gilt, entstehen keine neuen Freigaben; Mitteilungen, Maßnahmen und Berichte werden
+weiter verarbeitet.
+
+### LH-FA-19.a — Zuordnung der Vertragsfälle
+
+Verfeinert [LH-FA-19](lastenheft.md#lh-fa-19--protokoll--und-adapterkonformität).
+
+| Vertragsfall im Lastenheft | Open IAM | Erwartetes Ergebnis |
+|---|---|---|
+| Eröffnung | `PEP-CT-01` | ohne erfolgreiches `open` kein Zugriff |
+| Reihenfolge der Mitteilungen | `PEP-CT-02` | Zugriff beendet; ältere `sequence` ohne Wirkung |
+| Veralteter Bericht | `PEP-CT-03` | `ENFORCEMENT_REPORT_STALE`, Zustand unverändert |
+| Bindung | `PEP-CT-04` | `DECISION_BINDING_MISMATCH`, keine Weiterleitung |
+| Wirkungsnachweis | `PEP-CT-05` | nach Frist `EFFECT_UNKNOWN`; mit Verifikation `TERMINATED_VERIFIED` |
+| Fähigkeiten | `PEP-CT-06` | `OBLIGATION_UNSUPPORTED`, keine Freigabe |
+| Nicht zugestellte Invalidierung | `PEP-CT-07` | `REFUSED` mit `DECISION_INVALIDATED` |
+| Vertrauensankersperre | `PEP-CT-08` | keine Sperre in der Datenhaltung ohne `PROTECTIVE_OPERATION`; nach Wiederanlauf Sperre übernommen mit `PROTECTIVE_OPERATION` und `TRUST_ARCHIVE_RECOVERED`; gleiche `operationId` ohne zweite Sperre |
+
+`PEP-CT-08` umfasst Fehler nach `append` und vor dem Commit, Auditfehler sowie den Wiederanlauf mit und ohne
+`RestoreNotice`.
+
+Schnittstellenregressionen sind `DEC-CT-03` (Bindung), `DEC-CT-05` (Simulation), `DEC-CT-08` (Auflagen), `DEC-CT-09`
+(Ablauf), `DEC-CT-12` (Nebenläufigkeit) und `DEC-CT-14` (Registrierung). Für die übrigen
+`DEC-CT-*` und für `SIG-CT-01` bis `SIG-CT-08` gilt die Abgrenzung in LH-FA-19.
 
 ---
 
@@ -38,15 +126,14 @@ keine Anforderung (Baseline-Regelwerk `grundlagen-source-precedence.md`
 §ID-Schema als Klammer). Gezählt wird fortlaufend je Datei, nicht je Sektion
 (Baseline-Regelwerk `grundlagen-source-precedence.md` §Vergabe).
 
+### SPEC-001 — Bindung eines Durchsetzungsaufrufs
 
-
-### SPEC-001 — <Datenstruktur 1>
-
-```json
-{
-  "field": "type"
-}
-```
+| Feld | Herkunft | Verwendung |
+|---|---|---|
+| `decisionId` | Entscheidung des BLF | `open`, `report` |
+| `accessId` | vom PEP vergeben, je registriertem PEP eindeutig | `decide`, `open`, `status`, `report` |
+| `bindingDigest` | Entscheidung des BLF; der PEP reicht ihn unverändert weiter | `open`, `report` |
+| `sequence` | `open`, `status` oder Mitteilung des BLF | `basedOnSequence` in `report`, Ordnung der Mitteilungen |
 
 ## 3. Defaults und Konstanten
 
@@ -58,11 +145,19 @@ eine ADR nur den ganzen Abschnitt nennen. Der Link zeigt weiter auf die
 Sektion — Kennungen in Tabellenzellen haben keinen eigenen Anker, und kein
 Sensor bemerkt, wenn eine umbenannt wird.
 
+Die Grenzen konkretisieren [LH-QA-08](lastenheft.md#lh-qa-08--begrenzter-ressourcenverbrauch), gelten je Instanz und
+sind konfigurierbar.
 
-
-| ID | Name | Wert | Begründung |
+| ID | Grenze | Default | Bei Erreichen |
 |---|---|---|---|
-| `SPEC-002` | `MAX_BATCH_SIZE` | 100 | <…> |
+| `SPEC-015` | Größe aller Header einer Nachricht | 32 KiB | Nachricht abweisen |
+| `SPEC-016` | Größe des Body einer Anfrage oder nicht gestreamten Antwort | 10 MiB | Nachricht abweisen; nach Beginn der Übertragung abbrechen und mögliche Teilwirkung ausweisen |
+| `SPEC-017` | Parallele Zugriffe | 1000 | in die Warteschlange stellen |
+| `SPEC-018` | Wartende Zugriffe | 100 | weitere Zugriffe abweisen |
+| `SPEC-019` | Zeit bis zum vollständigen Empfang der Header | 10 s | Verbindung schließen |
+| `SPEC-020` | Leerlauf einer Verbindung | 60 s | Verbindung schließen |
+| `SPEC-021` | Zeit bis zum Beginn der Antwort des Ziels | 30 s | abbrechen; Ausgang der Zieloperation als unklar ausweisen |
+| `SPEC-022` | Einträge im Nachweispuffer | 10.000 | keine neuen nachweispflichtigen Zugriffe |
 
 ## 4. Fehler-Codes und Logging-Felder
 
@@ -71,28 +166,39 @@ Regeln dieser Sektion: Der Fehler-Code ist ein Laufzeit-Symbol, die
 sonst hätte eine ADR, die die Fehlerbehandlung schärft, kein Ziel
 (Baseline-Regelwerk `grundlagen-source-precedence.md` §ID-Schema als Klammer).
 
-
+Die Codes vergibt der BLF; festgelegt ist hier die Reaktion von Open PEP.
 
 | ID | Code | Bedingung | Aktion |
 |---|---|---|---|
-| `SPEC-003` | E001 | <…> | <…> |
+| `SPEC-002` | `DECISION_BINDING_MISMATCH` | Bindung weicht vom Zugriff ab | nicht weiterleiten |
+| `SPEC-003` | `DECISION_INVALIDATED` | Zugriff ist invalidiert | nicht eröffnen |
+| `SPEC-004` | `OBLIGATION_UNSUPPORTED` | Fähigkeit für eine Pflichtauflage fehlt | nicht freigeben |
+| `SPEC-005` | `OBLIGATION_VIOLATED` | Nachweis einer Auflage bleibt aus oder scheitert | als Verletzung ausweisen, nie als Erfolg |
+| `SPEC-006` | `ENFORCEMENT_REPORT_STALE` | `basedOnSequence` ist veraltet | Stand abgleichen nach LH-FA-15.a |
+| `SPEC-007` | `EXTERNAL_RELEASE_LOCKED` | Restore-Sperre besteht | keine neue Freigabe; nach LH-FA-18.a |
+
+| ID | Zugriffszustand des BLF | Reaktion von Open PEP |
+|---|---|---|
+| `SPEC-008` | `INVALIDATED` | keine Eröffnung oder Fortsetzung auf Grundlage der alten Entscheidung |
+| `SPEC-009` | `TERMINATION_REQUESTED` | Beendigung ausführen und melden |
+| `SPEC-010` | `EFFECT_UNKNOWN` | als offene Exposition ausweisen |
+| `SPEC-011` | `TERMINATED_VERIFIED` | verifizierte Beendigung ausweisen |
+| `SPEC-012` | `EXPIRED` | kontrollierte Nutzung beenden |
 
 ## 5. Metriken und Tracing-Felder
 
 Regeln dieser Sektion: verbindliche OTel-Felder pro Span
 (Baseline-Regelwerk `modul-15-observability.md`).
 
-| ID | Span | Pflicht-Attribute | Quelle |
-|---|---|---|---|
-| `SPEC-004` | `<service>.<operation>` | `<feldname>`, `<feldname>` | <…> |
-
 ## 6. Externe Verträge
-
-
 
 | ID | System | Version | Vertrag-Datei |
 |---|---|---|---|
-| `SPEC-005` | <…> | <…> | <Pfad> |
+| `SPEC-013` | BLF (Open IAM) | Commit `a28437292` | [Open IAM – Spezifikation](https://github.com/ida-open/open-iam/blob/a284372921e4b8d4d7da66d58522741ffc133d69/spec/specification.md) |
+
+Maßgeblich sind dort Open IAM SPEC-646 bis SPEC-656 (Schnittstellen, Entscheidung, Auflagen, Gültigkeit, Invalidierung,
+Wiederanlauf) und SPEC-659 (Vertragsfälle). Die zugehörigen Anforderungen sind LH-FA-58 bis LH-FA-61 im Lastenheft von
+Open IAM, nicht in diesem Repo.
 
 ## 7. Festlegungen der Harness-Werkzeuge
 
@@ -105,7 +211,7 @@ steht nicht hier, sondern bei ihm (Baseline-Regelwerk
 
 | ID | Werkzeug | Festlegung |
 |---|---|---|
-| `SPEC-006` | `make <target>` | <was als Treffer gilt / wie eine Randform entschieden ist> |
+| `SPEC-014` | `make environment-check` | Vier Prüfformen: Anwesenheit, Mindestversion, Fähigkeit (feste Probe je Werkzeug), exakt. Versionen werden segmentweise und numerisch verglichen, exakt heißt die ganze Versionsnummer. Rot ist jeder Pflicht-Eintrag, der fehlt, abweicht oder keine lesbare Version nennt; Warnung ist allein ein Eintrag mit Pflichtgrad `optional`. Ein unlesbares, leeres oder ungültig geformtes Inventar ergibt kein Grün. |
 
 ## 8. Historie
 
@@ -116,4 +222,4 @@ schärft, deklariert die ADR aufwärts in ihrem `Schärft:`-Feld
 
 | Datum | Änderung |
 |---|---|
-| YYYY-MM-DD | Initial |
+| 2026-12-31 | Initiale Fassung mit den Festlegungen zum BLF-Profil, zu den Grenzen je Instanz und zum Umgebungs-Check |
