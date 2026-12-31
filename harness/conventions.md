@@ -91,7 +91,8 @@ Wie viele Regelblöcke der Baum führt, sagt `ls .harness/baseline/*/regelwerk/*
 **Gesagt ist, was ein frisches Repo bekommt.** Ein Teil dieser Adressen gehört dem
 Adopter: dort legt der Bootstrap nur ab, wo nichts liegt, und eine vorhandene
 Fassung überlebt jeden weiteren Lauf unberührt. **Diese Pfade nennt der Lauf:**
-`.githooks/commit-msg`, `harness/sensors/.gitkeep`, `repo.mk`, `harness/mk/.gitattributes`, `.claude/hooks/.gitattributes` und `.githooks/.gitattributes`, sobald dort eine Datei liegt;
+`.githooks/commit-msg`, `harness/sensors/.gitkeep`, `repo.mk`, `harness/mk/.gitattributes`,
+`.claude/hooks/.gitattributes` und `.githooks/.gitattributes`, sobald dort eine Datei liegt;
 und die Skills `.harness/skills/reviewer.md`
 und `.harness/skills/closure-note-reviewer.md`, sobald die liegende Fassung von der
 mitgelieferten abweicht — samt der Vorlage im vendored Baum zum Abgleich. Für jeden
@@ -182,7 +183,7 @@ sie gilt für jeden Lauf.
 
 | MR | Titel | Geltungsbereich | Ersetzt-Baseline-Regel |
 |---|---|---|---|
-| \<NNN\> <a id="mr-<NNN>"></a> | <Titel> | <Dateien / Sub-Areas> | <§Abschnitt der Baseline> |
+| [001](conventions/MR-001-umgebungs-soll-im-manifest.md) <a id="mr-001"></a> | Umgebungs-Soll im Manifest, Prüfung am Host | `tools/harness/environment-inventory.txt`, `AGENTS.md` §3.1 | `modul-14-docker-harness.md` §Woher das Soll kommt |
 
 ### Aufgelöste Adaptionen
 

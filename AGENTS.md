@@ -63,7 +63,8 @@ In dieser Reihenfolge:
 3. [`spec/architecture.md`](spec/architecture.md) — Komponenten- und Sequenzsicht.
 4. [`docs/plan/adr/`](docs/plan/adr/) — ADR-Verzeichnis und -Index.
 5. [`docs/plan/planning/in-progress/roadmap.md`](docs/plan/planning/in-progress/roadmap.md) — Wellen-Sequenz.
-6. `docs/user/*` *(falls vorhanden)* — Operations, Quality, Releasing. <!-- d-check:ignore (Verzeichnis optional; entlinkt, da im frischen Repo selten vorhanden) -->
+6. `docs/user/*` <!-- d-check:ignore (Verzeichnis optional; entlinkt, da im frischen Repo selten vorhanden) -->
+   *(falls vorhanden)* — Operations, Quality, Releasing.
 7. [`README.md`](README.md) — Projekt-Überblick.
 8. **AGENTS.md (diese Datei).**
 9. [`harness/README.md`](harness/README.md) — Harness-Einstieg.
@@ -74,40 +75,43 @@ In dieser Reihenfolge:
 
 ### 3.1 Umgebung ist gepinnt
 
-
-
 Die Umgebung, in der ein Lauf stattfindet, ist festgelegt (gepinnt) und
-adressierbar (ein Beleg sagt, welche es war).
+adressierbar (ein Beleg sagt, welche es war). Träger ist der **Prüf-Weg**: Die
+vorhandene Umgebung wird gegen Pins geprüft.
 
-**Variante A — Docker-Weg** (die Umgebung wird aus gepinnten Eingaben gebaut):
+Alles läuft über `make`. Das Soll je Werkzeug steht in
+`tools/harness/environment-inventory.txt`; `make environment-check` vergleicht es
+als erster Check in `make gates` mit dem Ist. Die Fassung von `d-check` legt der
+Digest in `d-check.mk` fest, `make dcheck-fetch` lädt genau sie. Docker ist für
+`make gates` nicht erforderlich.
 
-Kein lokales <venv/SDK/Toolchain-Install>. Alles läuft über `make`
-(das Docker nutzt). Der Host braucht mindestens Docker und `make`; führt das
-Repo einen Tool-/Versions-Check, nennt dessen Inventar den Rest (Pfad in
-`harness/sensors/environment-check.md`).
+**Falsch:** ein Werkzeug voraussetzen, das nicht im Inventar steht, oder eines
+aktualisieren, ohne den Pin zu ändern.
+**Richtig:** das Inventar bzw. den Pin ändern, dann `make environment-check`.
 
-**Falsch:** <z.B. `pip install ...`>
-**Richtig:** <z.B. `<make-target>`>
-
-**Variante B — Prüf-Weg** (die vorhandene Umgebung wird gegen Pins geprüft):
-
-Die Pins stehen in <Soll-Quelle>; `make environment-check` vergleicht sie mit
-dem Ist, bevor Gates laufen (Grenze, Ausgänge und Ausführungsort; Pfad des
-Inventars in `harness/sensors/environment-check.md`).
-
-**Falsch:** <z.B. ein Werkzeug aktualisieren, ohne den Pin zu ändern>
-**Richtig:** <z.B. den Pin ändern, dann `make environment-check`>
+**Grenze:** Bei `d-check` prüft der Check die Anwesenheit, nicht die Fassung;
+nach einer Pin-Änderung gehört `make dcheck-fetch` dazu.
 
 **Begründung:** Umgebungs-Zusage — ohne festgelegte und belegbare Umgebung
-sind lokale Gate-Läufe kein Vertrag. Träger ist je nach Variante das Image (A)
-oder der Pin mit seinem Check (B).
+sind lokale Gate-Läufe kein Vertrag. Träger ist der Pin mit seinem Check
+(Baseline-Regelwerk `modul-14-docker-harness.md`).
 
 ### 3.2 Suppression-Verbot
 
+Inline-Suppression ist verboten: kein `@Suppress` und kein `@file:Suppress`
+(Kotlin), kein `@SuppressWarnings` (Java). Eine Ausnahme lebt mit Begründung in
+der zentralen Konfiguration des Werkzeugs, das den Befund meldet; für das
+Doku-Gate ist das `.d-check.yml`.
 
+**Zugelassen:** der Marker `d-check:ignore` mit Grund in derselben Zeile, für
+einen Pfad, der optional ist oder erst später entsteht.
 
-Inline-Suppression bricht das `<suppression>-gate`. Ausnahmen leben in
-<zentraler Konfigurations-Datei> mit Begründung.
+**Falsch:** `@Suppress("MagicNumber")` an der Klasse.
+**Richtig:** den Befund beheben oder die Ausnahme mit Begründung in die
+Konfiguration des Werkzeugs aufnehmen; senkt sie eine Schwelle, gilt §3.6.
+
+**Durchsetzung:** Review (`.harness/skills/reviewer.md`); kein Gate prüft diese
+Regel.
 
 ### 3.3 git mv + Inhaltsänderung = zwei Commits
 
