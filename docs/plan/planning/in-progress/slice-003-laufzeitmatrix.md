@@ -16,7 +16,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 
 **Berührte Spec-Stellen:** `SPEC-014`
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912, umgesetzt von Claude (Implementer) auf `main`.
 
 **Autor:** Claude (Planner). **Datum:** 2027-01-01.
 
@@ -137,6 +137,7 @@ nicht mehr.
 **Vorgelagert — Sub-Area-Wahl prüfen:** Es gilt der Default `*` für das gesamte Repo; noch trägt kein Modul eine
 eigene Konvention und Inventur-Linie.
 
-**Vorgelagert — offene Beobachtungen sichten:** keine Treffer, das Register ist leer.
+**Vorgelagert — offene Beobachtungen sichten:** `BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft`
+betrifft diesen Slice: Das Ergebnis nennt die Versionen, mit denen die Tests wirklich liefen, nicht die verlangten.
 
 **Modus-Begründungsblock:** alle berührten Sub-Areas GF.
