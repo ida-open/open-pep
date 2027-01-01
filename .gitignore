@@ -1,0 +1,5 @@
+# Build-Ausgaben und Projektzustand von Gradle; ein Quellpaket namens build bleibt sichtbar.
+.gradle/
+.kotlin/
+build/
+!**/src/**/build/

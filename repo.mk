@@ -20,3 +20,20 @@
 #
 # Eine Vorgabe fuer einen Marker der Fragmente (dort mit ?= belegt) steht hier
 # mit einfachem = und gewinnt, weil diese Datei nach den Fragmenten gelesen wird.
+
+.PHONY: test build-fetch build-checksums
+
+# tools/repo/bin fuehrt jdk21 und gradle in der Aufrufform, die die Pruefform "exakt" des Inventars verlangt.
+environment-check: export PATH := $(CURDIR)/tools/repo/bin:$(PATH)
+
+test: environment-check ## Alle Module uebersetzen und testen, mit gepinntem JDK und ohne Netz — in gates
+	@bash tools/repo/gradle.sh test
+
+build-fetch: ## Gepinntes JDK, Gradle und Bibliotheken holen (braucht Netz) — KEIN Gate
+	@bash tools/repo/tools-fetch.sh
+	@bash tools/repo/gradle.sh fetch
+
+build-checksums: ## Pruefsummen nach geaenderten Abhaengigkeiten ergaenzen (braucht Netz) — KEIN Gate
+	@bash tools/repo/gradle.sh checksums
+
+GATE_CHECKS += test

@@ -61,7 +61,8 @@ Diese Datei dupliziert sie nicht.
 | Target | Vertrag | Bindung |
 |---|---|---|
 | `make docs-check` | Doku-Referenzen und Dokumentregeln nach `.d-check.yml`, einzeln aufrufbar | Tool-Pin (Digest) in `d-check.mk` |
-| `make gates` | alle Gates dieses Repos: Umgebung, Integrität der Baseline und Doku-Gate; danach der Gate-Nachweis | — |
+| `make test` | alle Module übersetzen und testen, mit gepinntem JDK und ohne Abruf aus dem Netz; Grenze in [`sensors/test.md`](sensors/test.md) | JDK-Pin in `tools/repo/tool-pins.txt`, Gradle-Pin im Wrapper, Prüfsummen in `gradle/verification-metadata.xml` |
+| `make gates` | alle Gates dieses Repos: Umgebung, Integrität der Baseline, Doku-Gate, Build und Tests; danach der Gate-Nachweis | — |
 
 In `make gates` läuft die docker-lose Fassung `make docs-check-host`.
 
@@ -69,17 +70,18 @@ In `make gates` läuft die docker-lose Fassung `make docs-check-host`.
 
 | Target | Tut was | Bindung |
 |---|---|---|
-| — | keine eigenen Werkzeug-Targets; `repo.mk` enthält keine Targets | — |
+| `make build-fetch` | holt gepinntes JDK, Gradle und Bibliotheken nach `.harness/state/`; nötig vor dem ersten `make gates` und nach einer Pin-Änderung, braucht Netz | Pins wie `make test` |
+| `make build-checksums` | ergänzt Prüfsummen nach geänderten Abhängigkeiten, braucht Netz; den Diff prüft das Review | `gradle/verification-metadata.xml` |
 
 **Aktueller Lauf-Status:** lokal `make gates`; eine CI ist nicht eingerichtet.
 **Rote Gates:** keine; es gibt keinen Carveout.
-**Nicht behauptet:** Gates für Code (Build, Tests, Architektur). Sie entstehen mit dem ersten Code, siehe
-[Roadmap](../docs/plan/planning/in-progress/roadmap.md).
+**Nicht behauptet:** weitere JDK- und Kotlin-Versionen, Architekturtest, Abdeckung und Lint; was geplant ist, steht in
+der [Roadmap](../docs/plan/planning/in-progress/roadmap.md).
 
 **Targets der Werkzeug-Fragmente:** [`mk/ai-harness-init.md`](mk/ai-harness-init.md) — der Teil dieses Index, den
 `ai-harness-init` bei jedem Lauf neu schreibt; was das Repo über eines dieser Targets entscheidet, steht in dieser
 Zeile. Zu `make environment-check`: Grenze und Ausgänge in
-[`sensors/environment-check.md`](sensors/environment-check.md), Soll-Quelle in [MR-001](conventions.md#mr-001).
+[`sensors/environment-check.md`](sensors/environment-check.md), Soll-Quelle in [MR-002](conventions.md#mr-002).
 
 ## Traceability rules
 

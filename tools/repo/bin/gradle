@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# gradle version — meldet die Version des gepinnten Gradle in der Form, die `make environment-check` liest.
+# Kopplung: repo.mk stellt dieses Verzeichnis allein fuer environment-check in den PATH.
+exec bash "${BASH_SOURCE[0]%/*}/../gradle.sh" version

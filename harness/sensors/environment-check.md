@@ -19,10 +19,13 @@ dieser Check ist ihre Messmethode. Hard Rule dazu:
 **Inventar:** `tools/harness/environment-inventory.txt` — je Eintrag Werkzeug ·
 Prüfform · Pflichtgrad · Soll · Kontext · Grund.
 
-**Woher das Soll kommt:** Weg *Manifest*, das Inventar trägt den Wert —
-deklariert in [MR-001](../conventions.md#mr-001).
+**Woher das Soll kommt:** *Mischform*, deklariert in [MR-002](../conventions.md#mr-002). JDK und Gradle sind aus ihrer
+Pin-Stelle abgeleitet; `make test` hält Inventar und Pin gegeneinander. Für alle übrigen trägt das Inventar den Wert.
 
-**Ausführungsort:** nur der Host, ohne Docker — deklariert in derselben MR-001.
+**JDK und Gradle** meldet das gepinnte Werkzeug unter `.harness/state/` über die Aufrufe in `tools/repo/bin/`, nicht das
+des Systems. Der `PATH` dafür steht in `repo.mk` und gilt nur über `make`.
+
+**Ausführungsort:** nur der Host, ohne Docker — deklariert in derselben MR-002.
 
 ## Grenze — was das Grün nicht abdeckt
 
@@ -57,10 +60,11 @@ Ausgänge des Skripts; `make` meldet jeden Ausgang ungleich 0 selbst mit Exit 2.
   einem Syntaxfehler → eine neuere Bash in den `PATH` stellen.
 - **`d-check` fehlt** — in einem frischen Klon der Normalfall → `make dcheck-fetch`
   (braucht Netz, `curl` und `tar`).
+- **`jdk21` oder `gradle` unlesbar** — in einem frischen Klon der Normalfall → `make build-fetch`.
 - **Inventar in ungültiger Form** — die Meldung beginnt mit `AUFFORM` und nennt die
   Zeile → den Eintrag berichtigen.
 
 ## Bindung
 
 `SPEC-014` · `LH-QA-09` · `AGENTS.md` §3.1 · Inventar: `tools/harness/environment-inventory.txt` ·
-Soll-Quelle und Ausführungsort: MR-001.
+Soll-Quelle und Ausführungsort: MR-002.

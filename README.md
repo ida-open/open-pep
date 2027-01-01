@@ -9,7 +9,7 @@ selecting adapters. It is planned as a set of libraries for Kotlin/JVM; the doma
 
 Open PEP is part of IDA (Identity Driven Architecture). PEP stands for policy enforcement point.
 
-> **Status: specification phase. There is no code and no release yet.** The requirements specification has been
+> **Status: early development. There is no usable function and no release yet.** The requirements specification has been
 > accepted; the technical specification and the architecture view are in place. All capabilities below describe the
 > goal. Project documents are written in German.
 
@@ -89,17 +89,19 @@ are defined in the [requirements specification](spec/lastenheft.md).
 - The [architecture view](spec/architecture.md) describes components, ports, sequences and failure behaviour.
 - The choice of a framework in hexagonal architecture is an
   [accepted architecture decision](docs/plan/adr/0001-framework-in-hexagonaler-architektur.md).
-- The [roadmap](docs/plan/planning/in-progress/roadmap.md) orders the planned work; none of it has started.
+- The [roadmap](docs/plan/planning/in-progress/roadmap.md) orders the planned work; the build
+  foundation is in progress.
 - `make gates` checks the required tools, the documents and the integrity of the bundled rules and templates for the
-  development process (`.harness/baseline/`). There are no code gates yet.
+  development process (`.harness/baseline/`), and builds and tests the code.
 
 ## Contributing
 
-You need Linux (x86_64 or arm64) with `bash` 4.0 or later, `git`, GNU `make`, `sha256sum`, `curl` and `tar`. The steps
+You need Linux on x86_64 with `bash` 4.0 or later, `git`, GNU `make`, `sha256sum`, `curl` and `tar`. The steps
 below do not need Docker.
 
 ```bash
 make dcheck-fetch    # fetches the documentation checker, needs network once
+make build-fetch     # fetches the pinned JDK, Gradle and libraries, needs network once
 make hooks-install   # activates the commit-msg hook
 make gates           # runs without network
 ```

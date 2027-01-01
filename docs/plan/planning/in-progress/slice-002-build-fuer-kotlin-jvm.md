@@ -81,6 +81,8 @@ Aussagen-Berührung steht hier gar nicht.
 | `repo.mk` | update | Target für Build und Test an der Gate-Kette |
 | `tools/harness/environment-inventory.txt` | update | JDK und Build-Werkzeug (LH-QA-09) |
 | `harness/README.md`, `harness/sensors/` | update | Zeile und Grenze des neuen Gates |
+| `harness/conventions.md`, `harness/conventions/` | update | Auflösungs-Trigger von MR-001 tritt mit JDK und Gradle im Inventar ein; MR-002 löst sie ab |
+| `README.md`, `README.de.md`, `AGENTS.md` §3.1 | update | Abruf-Schritt, Stand und Plattform |
 
 ## 4. Trigger
 

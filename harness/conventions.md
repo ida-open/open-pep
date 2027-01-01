@@ -181,7 +181,7 @@ sie gilt für jeden Lauf.
 
 | MR | Titel | Geltungsbereich | Ersetzt-Baseline-Regel |
 |---|---|---|---|
-| [001](conventions/MR-001-umgebungs-soll-im-manifest.md) <a id="mr-001"></a> | Umgebungs-Soll im Manifest, Prüfung am Host | `tools/harness/environment-inventory.txt`, `AGENTS.md` §3.1 | `modul-14-docker-harness.md` §Woher das Soll kommt |
+| [002](conventions/MR-002-umgebungs-soll-aus-pin-stelle-oder-manifest.md) <a id="mr-002"></a> | Umgebungs-Soll aus der Pin-Stelle oder dem Manifest, Prüfung am Host | `tools/harness/environment-inventory.txt`, `tools/repo/tool-pins.txt`, `gradle/wrapper/gradle-wrapper.properties`, `AGENTS.md` §3.1 | `modul-14-docker-harness.md` §Woher das Soll kommt |
 
 ### Aufgelöste Adaptionen
 
@@ -189,7 +189,7 @@ sie gilt für jeden Lauf.
 
 | MR | aufgelöst durch |
 |---|---|
-| — keine — | — |
+| [001](conventions/done/MR-001-umgebungs-soll-im-manifest.md) <a id="mr-001"></a> | [MR-002](#mr-002) |
 
 ## Versionsstellen des Lastenhefts
 

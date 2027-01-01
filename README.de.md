@@ -10,7 +10,7 @@ nicht nötig.
 
 Open PEP gehört zu IDA (Identity Driven Architecture). PEP steht für Policy Enforcement Point.
 
-> **Stand: Spezifikationsphase. Es gibt noch keinen Code und kein Release.** Das Lastenheft ist angenommen,
+> **Stand: frühe Entwicklung. Es gibt noch keine nutzbare Funktion und kein Release.** Das Lastenheft ist angenommen,
 > Spezifikation und Architektur liegen vor. Alle Fähigkeiten unten beschreiben das Ziel. Die Projektdokumente sind auf
 > Deutsch verfasst.
 
@@ -90,17 +90,19 @@ rückgängig machen. Umfang und Grenzen legt das [Lastenheft](spec/lastenheft.md
 - Die [Architektur](spec/architecture.md) beschreibt Komponenten, Ports, Abläufe und Fehlerverhalten.
 - Die Wahl eines Frameworks in hexagonaler Architektur ist eine
   [angenommene Architekturentscheidung](docs/plan/adr/0001-framework-in-hexagonaler-architektur.md).
-- Die [Roadmap](docs/plan/planning/in-progress/roadmap.md) ordnet die geplante Arbeit; begonnen ist davon noch nichts.
+- Die [Roadmap](docs/plan/planning/in-progress/roadmap.md) ordnet die geplante Arbeit; der Aufbau des
+  Builds läuft.
 - `make gates` prüft die benötigten Werkzeuge, die Dokumente und die Integrität der mitgelieferten Regeln und Vorlagen
-  für den Entwicklungsprozess (`.harness/baseline/`). Gates für Code gibt es noch nicht.
+  für den Entwicklungsprozess (`.harness/baseline/`), und es baut und testet den Code.
 
 ## Mitarbeiten
 
-Gebraucht wird Linux (x86_64 oder arm64) mit `bash` ab 4.0, `git`, GNU `make`, `sha256sum`, `curl` und `tar`. Die
+Gebraucht wird Linux auf x86_64 mit `bash` ab 4.0, `git`, GNU `make`, `sha256sum`, `curl` und `tar`. Die
 folgenden Schritte brauchen kein Docker.
 
 ```bash
 make dcheck-fetch    # holt das Prüfwerkzeug für die Dokumente, braucht einmalig Netz
+make build-fetch     # holt gepinntes JDK, Gradle und Bibliotheken, braucht einmalig Netz
 make hooks-install   # aktiviert den commit-msg-Hook
 make gates           # läuft ohne Netz
 ```

@@ -1,0 +1,26 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = "open-pep"
+
+include("open-pep-domain")
+
+// Ein Verzeichnis mit Build-Datei, das hier nicht eingebunden ist, bricht jeden Lauf ab: Sein Code bliebe ungeprueft.
+val eingebunden = rootProject.children.map { it.projectDir }.toSet()
+val vergessen = rootDir.walkTopDown()
+    .onEnter { !it.name.startsWith(".") && it.name !in setOf("build", "src") || it == rootDir }
+    .filter { it.name == "build.gradle.kts" && it.parentFile != rootDir && it.parentFile !in eingebunden }
+    .map { it.parentFile.relativeTo(rootDir).path }
+    .toList()
+check(vergessen.isEmpty()) { "settings.gradle.kts bindet Module nicht ein: $vergessen" }

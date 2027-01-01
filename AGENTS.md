@@ -82,7 +82,9 @@ vorhandene Umgebung wird gegen Pins geprüft.
 Alles läuft über `make`. Das Soll je Werkzeug steht in
 `tools/harness/environment-inventory.txt`; `make environment-check` vergleicht es
 als erster Check in `make gates` mit dem Ist. Die Fassung von `d-check` legt der
-Digest in `d-check.mk` fest, `make dcheck-fetch` lädt genau sie. Docker ist für
+Digest in `d-check.mk` fest, `make dcheck-fetch` lädt genau sie. JDK und Gradle
+holt `make build-fetch` nach `tools/repo/tool-pins.txt` und dem Gradle-Wrapper;
+das JDK des Systems wird nicht verwendet. Docker ist für
 `make gates` nicht erforderlich.
 
 **Falsch:** ein Werkzeug voraussetzen, das nicht im Inventar steht, oder eines
