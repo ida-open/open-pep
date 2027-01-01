@@ -52,7 +52,7 @@ Lifecycle-Verzeichnis und wird hier **nicht** gespiegelt.
 | Slice | Titel | Bezug |
 |---|---|---|
 | [slice-002-build-fuer-kotlin-jvm](done/slice-002-build-fuer-kotlin-jvm.md) | Build für Kotlin/JVM als Gate | LH-RB-05, LH-QA-09 |
-| [slice-003-laufzeitmatrix](next/slice-003-laufzeitmatrix.md) | Laufzeitmatrix für JDK und Kotlin | LH-RB-05 |
+| [slice-003-laufzeitmatrix](in-progress/slice-003-laufzeitmatrix.md) | Laufzeitmatrix für JDK und Kotlin | LH-RB-05 |
 | [slice-004-modulschnitt-und-architekturtest](done/slice-004-modulschnitt-und-architekturtest.md) | Modulschnitt und Architekturtest als Gate | LH-RB-06, LH-QA-05 |
 | [slice-005-kernmodell-und-ports](done/slice-005-kernmodell-und-ports.md) | Kernmodell und erste Ports | LH-RB-06, LH-FA-01, LH-FA-05, LH-FA-07 |
 | [slice-006-modulverzeichnis](done/slice-006-modulverzeichnis.md) | Module des Frameworks unter `modules/` | LH-RB-06 |
