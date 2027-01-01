@@ -17,7 +17,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 
 **Berührte Spec-Stellen:** `ARC-001` bis `ARC-008` · `ARC-021` · `architecture.md §2`
 
-**Verantwortlich:** —
+**Verantwortlich:** pt9912, umgesetzt von Claude (Implementer) auf `main`.
 
 **Autor:** Claude (Planner). **Datum:** 2027-01-01.
 
