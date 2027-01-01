@@ -8,14 +8,15 @@
 
 **Bezug:** [`LH-RB-06`](../../../spec/lastenheft.md#lh-rb-06--hexagonale-architektur),
 [`LH-FA-05`](../../../spec/lastenheft.md#lh-fa-05--austauschbare-entscheidungsinstanzen),
+[`LH-FA-10`](../../../spec/lastenheft.md#lh-fa-10--weitergabe-des-sicherheitskontexts),
 [`LH-FA-16`](../../../spec/lastenheft.md#lh-fa-16--deployment-und-komposition),
 [`LH-FA-19`](../../../spec/lastenheft.md#lh-fa-19--protokoll--und-adapterkonformität),
 [`LH-FA-20`](../../../spec/lastenheft.md#lh-fa-20--http-protokollsicherheit),
 [`LH-QA-05`](../../../spec/lastenheft.md#lh-qa-05--austauschbarkeit)
 
-**Schärft:** [`ARC-001` bis `ARC-008`](../../../spec/architecture.md#1-komponenten-übersicht),
+**Schärft:** [`ARC-001` bis `ARC-008` und `ARC-021`](../../../spec/architecture.md#1-komponenten-übersicht),
 [`architecture.md` §2](../../../spec/architecture.md#2-schichten-und-constraints),
-[`ARC-009` bis `ARC-020`](../../../spec/architecture.md#3-externe-abhängigkeiten)
+[`ARC-009` bis `ARC-020` und `ARC-022` bis `ARC-024`](../../../spec/architecture.md#3-externe-abhängigkeiten)
 
 **Regeln:** Baseline-Regelwerk `modul-04-adrs.md`
 §Ziel-Form: ADR (MADR).
@@ -50,10 +51,12 @@ als lauffähigem Nachweis**.
    Driving Adapter davor. Eine Komposition bindet einen oder mehrere, auch eigene.
 3. **Geteilte Pflichtprüfungen.** Protokollunabhängige Prüfungen führt die Anwendungsschicht, protokollgebundene der
    Driving Adapter. Er weist sie als Fähigkeit nach; was bei der eingebetteten Integration der Server der Anwendung
-   prüft, weist der Betreiber nach; fehlt der Nachweis, gibt das betroffene Schutzprofil nichts frei.
+   prüft, wird mit der Komposition nachgewiesen; fehlt der Nachweis, gibt das betroffene Schutzprofil nichts frei.
 4. **Geliefert werden** Bibliotheken, das Testkit, HTTP-Adapter für HTTP/1.1 und HTTP/2 über TLS, ein Filter für die
-   eingebettete Integration, je ein Adapter für die lokale und für eine externe Entscheidungsinstanz und die drei
-   Referenzkompositionen. Der Adapter für den BLF gehört zum BLF-Profil. Ein gRPC-Adapter ist optional.
+   eingebettete Integration, je ein Adapter für die lokale und für eine externe Entscheidungsinstanz, die übrigen
+   Adapter der Referenzkompositionen, eine einfache selbst verwaltete Nachweisablage, eine Prüfbibliothek für das
+   Backend und die drei Referenzkompositionen. Der Adapter für den BLF gehört zum BLF-Profil. Ein gRPC-Adapter ist
+   optional.
 5. **Adaptercode ist vertrauenswürdig** und wird nicht isoliert. Wer eine Komposition bildet, verantwortet die Auswahl
    und weist die Vertragsfälle nach.
 6. **Der Modulschnitt folgt den Nutzern**, wie in

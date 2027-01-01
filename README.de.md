@@ -50,6 +50,7 @@ und Nutzer können eigene ergänzen, ohne das Framework zu ändern. Das Projekt 
 - je einen Adapter für eine lokale und für eine externe Entscheidungsinstanz
 - drei Referenzkompositionen: Sidecar, eigenständiger HTTP-Proxy und eingebettete Integration
 - ein Testkit mit Vertragsfällen für Adapter und Kompositionen
+- eine Bibliothek, mit der die geschützte Anwendung den weitergegebenen Sicherheitskontext prüft
 
 Adaptercode läuft im selben Prozess und muss vertrauenswürdig sein. Wer eine eigene Komposition bildet, verantwortet die
 Auswahl und den Nachweis, dass sie die Vertragsfälle erfüllt.
@@ -82,7 +83,7 @@ rückgängig machen. Umfang und Grenzen legt das [Lastenheft](spec/lastenheft.md
 ## Stand des Projekts
 
 - Das [Lastenheft](spec/lastenheft.md) ist ein Entwurf (Version 0.1.0) und nicht abgenommen. Die Lastwerte sind
-  noch nicht gemessen, und die Aufbewahrungsfristen brauchen noch eine Datenschutzprüfung.
+  noch nicht gemessen.
 - Die [Spezifikation](spec/specification.md) behandelt die Anbindung an den BLF und die Standardwerte der Grenzen.
 - Die [Architektur](spec/architecture.md) beschreibt Komponenten, Ports, Abläufe und Fehlerverhalten.
 - Die Wahl eines Frameworks in hexagonaler Architektur liegt als

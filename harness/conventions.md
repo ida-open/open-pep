@@ -193,6 +193,18 @@ sie gilt für jeden Lauf.
 |---|---|
 | \<NNN\> <a id="mr-<NNN>"></a> | MR-\<NNN\> |
 
+## Versionsstellen des Lastenhefts
+
+Ab `Accepted` steigt mit jeder Vertragsänderung eine Stelle von `Major.Minor.Patch`:
+
+| Stelle | Wann |
+|---|---|
+| Major | eine Anforderung entfällt oder wird so geändert, dass ein bisher abgenommener Stand sie nicht mehr erfüllt |
+| Minor | eine Anforderung kommt hinzu oder wird geändert, ohne dass ein abgenommener Stand dadurch nicht mehr genügt |
+| Patch | Tatsachenberichtigung ohne Änderung einer Anforderung |
+
+Mit dem ersten `Accepted` wird die Version `1.0.0`.
+
 ## Zusatzklassen-Deklaration für Sensors-Bindung
 
 

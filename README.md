@@ -50,6 +50,7 @@ can add their own without changing the framework. The project itself is meant to
 - one adapter each for a local and for an external decision point
 - three reference compositions: sidecar, standalone HTTP proxy and embedded integration
 - a test kit with contract tests for adapters and compositions
+- a library with which the protected application checks the security context passed on to it
 
 Adapter code runs in the same process and must be trusted. Whoever builds their own composition is responsible for the
 selection and for proving that it meets the contract tests.
@@ -82,7 +83,7 @@ are defined in the [requirements specification](spec/lastenheft.md).
 ## Project status
 
 - The [requirements specification](spec/lastenheft.md) is a draft (version 0.1.0) and has not been accepted. Its
-  load limits have not been measured yet, and the retention periods still need a data protection review.
+  load limits have not been measured yet.
 - The [technical specification](spec/specification.md) covers the connection to the BLF and the default limits.
 - The [architecture view](spec/architecture.md) describes components, ports, sequences and failure behaviour.
 - The choice of a framework in hexagonal architecture exists as a

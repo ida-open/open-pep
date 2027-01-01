@@ -18,8 +18,23 @@ Lastenheft-IDs (Baseline-Regelwerk `grundlagen-source-precedence.md`
 §ID-Schema als Klammer). Was **keine** einzelne Lastenheft-ID verfeinert,
 trägt eine `SPEC-<NNN>` — siehe §2 bis §7.
 
-Die folgenden Verfeinerungen gelten für das BLF-Profil. Kennungen des Vertragsgebers sind mit „Open IAM“ gekennzeichnet;
+Die folgenden Verfeinerungen gelten für das BLF-Profil, soweit eine Verfeinerung nichts anderes nennt. Kennungen des
+Vertragsgebers sind mit „Open IAM“ gekennzeichnet;
 Version und Fundstelle stehen in `SPEC-013`.
+
+### LH-FA-02.a — Prüfung der Token-Signatur
+
+Verfeinert [LH-FA-02](lastenheft.md#lh-fa-02--providerneutrale-authentisierung). Gilt für alle Schutzprofile.
+
+1. Der Algorithmus aus dem Token wird gegen die Liste in `SPEC-024` geprüft, bevor ein Schlüssel gewählt wird.
+2. Aussteller und Schlüsselkennung aus dem Token dienen vor der Signaturprüfung nur dazu, einen freigegebenen Aussteller
+   und dessen Schlüssel auszuwählen. Ein nicht freigegebener Aussteller löst keinen Abruf aus.
+3. Der Schlüssel stammt aus der Schlüsselquelle dieses Ausstellers und passt zum Algorithmus. Schlüssel oder
+   Schlüsseladressen aus dem Token werden nicht verwendet.
+4. Die Signatur wird über den empfangenen Inhalt geprüft. Erst danach gilt der Aussteller als bestätigt, und die übrigen
+   Claims werden ausgewertet.
+
+**Fehlermodi:** Jeder nicht bestandene Schritt weist das Token ab.
 
 ### LH-FA-06.a — Schnittstellen des BLF
 
@@ -65,6 +80,21 @@ Verfeinert [LH-FA-08](lastenheft.md#lh-fa-08--verpflichtende-auflagen).
 
 `CONTINUOUS` und `ON_EVENT` setzen die registrierte Fähigkeit `terminate` voraus. Einträge in `advice` sind Hinweise
 ohne Pflichtwirkung.
+
+### LH-FA-10.a — Einmalige Verwendung des Sicherheitskontexts
+
+Verfeinert [LH-FA-10](lastenheft.md#lh-fa-10--weitergabe-des-sicherheitskontexts). Gilt für alle Schutzprofile.
+
+1. Jeder weitergegebene Kontext trägt eine eindeutige Kennung, den Ausstellungszeitpunkt und ein Ende der Gültigkeit
+   nach `SPEC-026`.
+2. Die Prüfbibliothek merkt sich die Kennung jedes angenommenen Kontexts bis zum Ende seiner Gültigkeit zuzüglich der
+   zulässigen Uhrabweichung. Prüfen und Merken sind ein unteilbarer Schritt.
+3. Mehrere Instanzen eines Backends teilen sich diesen Speicher; die Anwendung stellt ihn bereit. Ohne ihn gilt ein
+   Backend mit mehreren Instanzen nicht als kontextgesichert.
+
+**Fehlermodi:** Ist der Speicher voll oder nicht erreichbar, weist die Bibliothek den Kontext ab. Ging sein Inhalt
+verloren, etwa durch einen Neustart, weist sie jeden Kontext ab, der nicht später als die zulässige Uhrabweichung nach
+dem Neubeginn ausgestellt wurde.
 
 ### LH-FA-12.a — Mitteilungen, Ablauf und Beendigung
 
@@ -136,6 +166,34 @@ keine Anforderung (Baseline-Regelwerk `grundlagen-source-precedence.md`
 | `bindingDigest` | Entscheidung des BLF; der PEP reicht ihn unverändert weiter | `open`, `report` |
 | `sequence` | `open`, `status` oder Mitteilung des BLF | `basedOnSequence` in `report`, Ordnung der Mitteilungen |
 
+### SPEC-023 — Vertrag der externen Entscheidungsinstanz
+
+Der Vertrag gilt im Profil mit externer Entscheidung und ist unabhängig vom Protokoll; der Adapter bildet ihn auf das
+Protokoll der Instanz ab.
+
+| Richtung | Feld | Bedeutung |
+|---|---|---|
+| Anfrage | `requestId` | eindeutig je Zugriff; die Antwort muss sie tragen |
+| Anfrage | `tenant`, `subject`, `resource`, `action`, `context` | alle entscheidungsrelevanten Angaben des Zugriffs |
+| Antwort | `requestId` | gleich der Anfrage, sonst Verweigerung |
+| Antwort | `decision` | nur `PERMIT` erlaubt; jeder andere oder unbekannte Wert verweigert |
+| Antwort | `validUntil` | Ende der Gültigkeit; fehlt es oder liegt es später, gilt die Höchstdauer aus LH-QA-03 |
+| Antwort | `obligations` | Auflagen; eine unbekannte Pflichtauflage verweigert |
+| Entzugssignal, optional | `requestId` | beendet den Zugriff mit dieser Kennung |
+
+Für Entzugssignale gilt:
+
+1. Ein Entzug ist endgültig. Ein wiederholtes Signal hat keine weitere Wirkung, und keine spätere Antwort hebt ihn auf.
+2. Jedes Signal erreicht alle Replikate, die den Zugriff führen können; dafür sorgt die Komposition. Die Frist aus
+   LH-QA-03 beginnt mit dem Eingang beim ersten Replikat.
+3. Ein Replikat merkt sich jedes Signal, auch zu einer unbekannten `requestId`, für die Höchstdauer der Gültigkeit einer
+   externen Entscheidung aus LH-QA-03. Trifft die Antwort erst nach dem Signal ein, wird der Zugriff verweigert.
+4. Open PEP bestätigt ein Signal erst, wenn alle erreichbaren Replikate es übernommen haben. Ohne Bestätigung wiederholt
+   die Entscheidungsinstanz es. Ein Replikat, das keine Signale empfangen kann, gibt in diesem Profil nichts neu frei.
+5. Ist der Speicher für Signale voll, gibt das Replikat in diesem Profil nichts neu frei.
+6. Ohne nachgewiesene Verteilung nach Nr. 2 gelten Entzugssignale als nicht angebunden. Bleibt ein Signal aus, endet der
+   Zugriff mit dem Ende der Gültigkeit.
+
 ## 3. Defaults und Konstanten
 
 Regeln dieser Sektion: Die ADR, die einen Wert festlegt, deklariert das
@@ -159,6 +217,15 @@ sind konfigurierbar.
 | `SPEC-020` | Leerlauf einer Verbindung | 60 s | Verbindung schließen |
 | `SPEC-021` | Zeit bis zum Beginn der Antwort des Ziels | 30 s | abbrechen; Ausgang der Zieloperation als unklar ausweisen |
 | `SPEC-022` | Einträge im Nachweispuffer | 10.000 | keine neuen nachweispflichtigen Zugriffe |
+| `SPEC-025` | Zwischengespeicherter Teil des Body je Zugriff und Richtung | 64 KiB | nicht weiterlesen, bis der Empfänger abnimmt |
+
+Der Body wird durchgereicht und nicht vollständig zwischengespeichert. Hängt eine Entscheidung vom Inhalt des Body ab,
+muss er in `SPEC-025` passen; sonst wird der Zugriff verweigert.
+
+| ID | Festlegung | Wert |
+|---|---|---|
+| `SPEC-024` | Zulässige Signaturalgorithmen für Tokens | `RS256`, `PS256`, `ES256`, `EdDSA` mit Ed25519; je Aussteller weiter einschränkbar; `none` und symmetrische Verfahren sind nie zulässig |
+| `SPEC-026` | Gültigkeit eines weitergegebenen Sicherheitskontexts | 30 s ab Ausstellung, konfigurierbar; nie länger als die Freigabe des Zugriffs |
 
 ## 4. Fehler-Codes und Logging-Felder
 
@@ -224,3 +291,4 @@ schärft, deklariert die ADR aufwärts in ihrem `Schärft:`-Feld
 | Datum | Änderung |
 |---|---|
 | 2026-12-31 | Initiale Fassung mit den Festlegungen zum BLF-Profil, zu den Grenzen je Instanz und zum Umgebungs-Check |
+| 2027-01-01 | Festlegungen zur Token-Signatur, zur einmaligen Verwendung des Sicherheitskontexts, zur externen Entscheidungsinstanz mit Entzugssignalen und zum zwischengespeicherten Body; Meldung des ordentlichen Endes an den BLF |

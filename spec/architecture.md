@@ -1,6 +1,6 @@
 # Architektur — Open PEP
 
-**Status:** Aktiv. **Letzte Änderung:** 2026-12-31.
+**Status:** Aktiv. **Letzte Änderung:** 2027-01-01.
 
 **Rolle:** Sicht-Stratum — *keine* eigenen Anforderungen, derivativ. Regeln:
 Baseline-Regelwerk `modul-03-spec.md` §Ziel-Form: Architektur-Sicht.
@@ -25,12 +25,14 @@ berührt; sie ist **keine** Anforderung. Gezählt wird fortlaufend je Datei —
 
 Open PEP ist ein Framework in hexagonaler Architektur
 ([LH-RB-06](lastenheft.md#lh-rb-06--hexagonale-architektur)). Kern und Anwendungsschicht bilden das Hexagon. Eine
-Komposition verbindet es mit Adaptern zu einem lauffähigen Programm. Pfeile zeigen die Abhängigkeit.
+Komposition verbindet es mit Adaptern und ist lauffähig, als eigenes Programm oder als Teil der geschützten Anwendung.
+Pfeile zeigen die Abhängigkeit.
 
 ```mermaid
 flowchart LR
     Komposition[Komposition]
     Testkit[Testkit]
+    Kontextpruefung[Kontextprüfung]
     DrivingAdapter[Driving Adapter]
     DrivenAdapter[Driven Adapter]
     subgraph Hexagon
@@ -52,6 +54,7 @@ flowchart LR
     Komposition --> Anwendung
     Testkit --> DrivingPorts
     Testkit --> DrivenPorts
+    Kontextpruefung --> Kern
 ```
 
 | ID | Komponente | Rolle |
@@ -62,8 +65,9 @@ flowchart LR
 | `ARC-004` | Driven Ports | Schnittstellen, über die das Hexagon Systeme außerhalb nutzt |
 | `ARC-005` | Driving Adapter | übersetzen Protokoll oder Anwendungsframework in einen Aufruf eines Driving Ports |
 | `ARC-006` | Driven Adapter | setzen einen Driven Port für ein Produkt oder Protokoll um |
-| `ARC-007` | Komposition | wählt Adapter aus, verbindet sie mit dem Hexagon, startet und beendet das Programm |
+| `ARC-007` | Komposition | wählt Adapter aus, verbindet sie mit dem Hexagon, startet und beendet beides |
 | `ARC-008` | Testkit | Vertragsfälle je Port für mitgelieferte und fremde Adapter; simuliertes Ziel und simulierte Entscheidungsinstanz |
+| `ARC-021` | Kontextprüfung | Prüfbibliothek für das Backend: prüft Herkunft, Empfänger, Aktion und einmalige Verwendung des weitergegebenen Sicherheitskontexts (LH-FA-10) |
 
 **Referenzkompositionen** ([LH-FA-16](lastenheft.md#lh-fa-16--deployment-und-komposition)) unterscheiden sich nur in den
 Adaptern, nicht im Hexagon:
@@ -94,6 +98,7 @@ umfasst sie mehrere, bleibt die Spalte leer und die Constraint gilt für alle.
 | `ARC-006` | Driven Adapter | Übersetzung nach außen | Kern, Driven Ports | Anwendungsschicht, Driving Ports, andere Adapter, Komposition |
 | `ARC-007` | Komposition | Verbindung und Start | alles außer Testkit | Testkit |
 | `ARC-008` | Testkit | Vertragsfälle | Kern, Driving Ports, Driven Ports | Adapter, Komposition |
+| `ARC-021` | Kontextprüfung | Prüfung im Backend | Kern | alles andere |
 
 Der Modulschnitt folgt den Nutzern: Ein Adapterprojekt braucht nur die Ports und das Testkit, eine Anwendung zusätzlich
 den Kern des Frameworks und die gewählten Adapter.
@@ -105,13 +110,15 @@ den Kern des Frameworks und die gewählten Adapter.
 | `open-pep-adapter-api` | `ARC-004` | Driven Adapter |
 | `open-pep-core` | `ARC-002` | Komposition |
 | `open-pep-testkit` | `ARC-008` | Adapterprojekt, Betreiber einer eigenen Komposition |
+| `open-pep-context-verifier` | `ARC-021` | geschützte Anwendung |
 | `open-pep-bom` | — | nennt die zusammengehörigen Versionen |
 | ein Modul je Adapter | `ARC-005`, `ARC-006` | Komposition |
-| ein Programm je Referenzkomposition | `ARC-007` | Betrieb; keine Bibliothek |
+| ein Programm je Referenzkomposition | `ARC-007` | Betrieb; bei der eingebetteten Integration ist es die Beispielanwendung |
 
 - Protokollunabhängige Pflichtprüfungen und ihre Reihenfolge liegen allein in `ARC-002`. Protokollgebundene Prüfungen,
   etwa auf widersprüchliche Längenangaben, liegen in `ARC-005`: Der Adapter weist eine solche Nachricht ab und weist die
-  Fähigkeit dazu nach. Kein Adapter entscheidet über eine Freigabe.
+  Fähigkeit dazu nach. Bei der eingebetteten Integration führt der Server der Anwendung die Prüfungen aus, die vor dem
+  Filter liegen; der Nachweis dafür ist Teil der Komposition. Kein Adapter entscheidet über eine Freigabe.
 - `ARC-009` ist protokollneutral: Der Port kennt Ressource, Aktion, Nachweise, Kontext und die Fähigkeiten des Adapters,
   keine Begriffe eines Protokolls. Eine Komposition bindet einen oder mehrere Driving Adapter daran.
 - Adaptercode ist vertrauenswürdiger Bestandteil der Komposition und wird nicht isoliert. Das Hexagon schützt vor einer
@@ -132,8 +139,10 @@ System (Baseline-Regelwerk `grundlagen-source-precedence.md` §ID-Schema als Kla
 |---|---|---|---|---|
 | `ARC-009` | Zugriff | Aufrufer der geschützten Anwendung | Zugriff prüfen und durchsetzen (LH-FA-01, LH-FA-07) | je Protokoll ein Adapter, mehrere nebeneinander: HTTP/1.1 und HTTP/2, gRPC, Filter in der Anwendung |
 | `ARC-010` | Mitteilung | BLF | Invalidierung, Beendigung und Bestandsanfrage annehmen (LH-FA-12, LH-FA-18) | nur im BLF-Profil |
-| `ARC-011` | Verwaltung | Betreiber | Schutzkonfiguration übernehmen und zurücknehmen (LH-FA-14, LH-FA-21) | je Komposition |
+| `ARC-011` | Verwaltung | Betreiber | Schutzkonfiguration übernehmen und zurücknehmen, gemeldete Umgehungswege annehmen (LH-FA-09, LH-FA-14, LH-FA-21) | je Komposition |
 | `ARC-012` | Betriebszustand | Plattform, Betreiber | Schutzbereitschaft je Profil und Diagnose (LH-FA-18, LH-FA-21) | je Komposition |
+| `ARC-023` | Entzugssignal | externe Entscheidungsinstanz | Entzug annehmen (LH-FA-12) | optional; nur im Profil mit externer Entscheidung |
+| `ARC-024` | Nachweiszugang | Prüfer, Betreiber | Nachweise berechtigt und protokolliert lesen, auf Veränderung prüfen, befristet von der Löschung ausnehmen (LH-FA-15, LH-QA-04) | je Komposition |
 
 **Driven Ports** — Open PEP ruft nach außen:
 
@@ -144,9 +153,10 @@ System (Baseline-Regelwerk `grundlagen-source-precedence.md` §ID-Schema als Kla
 | `ARC-015` | Zugriffslebenszyklus | BLF | Eröffnung, Stand und Berichte (LH-FA-06, LH-FA-07, LH-FA-15) | nur im BLF-Profil |
 | `ARC-016` | Ziel | geschützte Anwendung | freigegebenen Zugriff weiterleiten und beenden (LH-FA-07, LH-FA-10, LH-FA-22) | HTTP-Client oder Fortsetzung in der Anwendung |
 | `ARC-017` | Auflage | ausführendes System einer Auflage | Auflage ausführen, Fähigkeit und Ergebnis nachweisen (LH-FA-08) | je Auflagentyp |
-| `ARC-018` | Nachweis | Nachweisablage | Beginn, Ergebnis und Lücken dauerhaft festhalten (LH-FA-15) | jede dauerhafte Ablage |
+| `ARC-018` | Nachweis | Nachweisablage | Beginn, Ergebnis und Lücken dauerhaft festhalten; in der selbst verwalteten Ablage auch lesen und fristgerecht löschen (LH-FA-15, LH-QA-04) | selbst verwaltete oder jede andere dauerhafte Ablage |
 | `ARC-019` | Konfiguration und Geheimnisse | Konfigurations- und Secret-Quelle | freigegebene Stände und Schlüsselmaterial lesen (LH-FA-14, LH-FA-16) | Datei oder Dienst der Plattform |
 | `ARC-020` | Zeit | Zeitquelle des Hosts | Gültigkeit und Fristen bestimmen (LH-FA-12) | im Testkit steuerbar |
+| `ARC-022` | Aufrufwegprüfung | Prüfstelle außerhalb des erlaubten Aufrufwegs | dokumentierte Aufrufwege wiederkehrend prüfen (LH-FA-09) | je Plattform |
 
 ## 4. Sequenz-Diagramme
 
@@ -177,11 +187,15 @@ sequenceDiagram
     H->>Z: freigegebenen Zugriff weiterleiten
     Z-->>H: Antwort
     H->>N: Ergebnis festhalten
+    opt BLF-Profil
+        H->>L: ordentliches Ende melden
+    end
     H-->>A: Antwort
 ```
 
 Vorbedingungen einer bedingten Entscheidung werden vor dem Festhalten des Beginns über den Port Auflage erfüllt und
-nachgewiesen (LH-FA-08). Jeder andere Ausgang eines Schritts endet ohne Weiterleitung.
+nachgewiesen (LH-FA-08). Jeder andere Ausgang eines Schritts endet ohne Weiterleitung; ist der Zugriff beim BLF schon
+eröffnet, wird auch dann sein Ende gemeldet.
 
 ### Use-Case: LH-FA-12 — Beendigung eines laufenden Zugriffs im BLF-Profil
 
@@ -210,6 +224,8 @@ Bleibt der Wirkungsnachweis aus, berichtet Open PEP keine verifizierte Beendigun
 | Vertrauensanker, Entscheidung oder Eröffnung nicht erreichbar | `ARC-002`: verweigern, kein anderes Profil | Verweigerung mit betroffenem Port |
 | Nachweisablage nicht verfügbar | `ARC-002`: keine neuen nachweispflichtigen Zugriffe | Nachweislücke |
 | Ziel antwortet nicht | `ARC-002`: Ausgang unklar, keine ungesicherte Wiederholung | unklarer Ausgang |
+| Aufrufweg offen oder Prüfergebnis bleibt aus | `ARC-002`: betroffene Freigaben sperren | Umgehungsweg oder fehlendes Prüfergebnis |
+| Konfigurationsquelle länger als zulässig nicht erreichbar | `ARC-002`: verweigern | Alter des Stands |
 | Schutzkonfiguration fehlt oder ist ungültig | `ARC-002`: Profil nicht bereit | Bereitschaftsmeldung je Profil |
 
 ## 6. Vertrauensgrenzen und Datenflüsse
@@ -226,7 +242,7 @@ Ausgang; `modul-03-spec.md` §Ziel-Form: Architektur-Sicht).
 |---|---|---|---|
 | `ARC-009` | beliebiger Aufrufer | Driving Adapter | Anfrage, Token, ungeprüfte Header |
 | `ARC-010` | BLF | Driving Adapter | Mitteilung, Bestandsanfrage |
-| `ARC-011` | Betreiber | Driving Adapter | Schutzkonfiguration, Aktivierung, Rücknahme |
+| `ARC-011` | Betreiber | Driving Adapter | Schutzkonfiguration, Aktivierung, Rücknahme, gemeldete Umgehungswege |
 | `ARC-012` | Plattform, Betreiber | Driving Adapter | Bereitschaft und Diagnose ohne Geheimnisse |
 | `ARC-013` | Identity Provider | Driven Adapter | Prüfschlüssel, Ausstellerangaben |
 | `ARC-014` | Entscheidungsinstanz | Driven Adapter | gebundene Anfrage, Entscheidung, Auflagen |
@@ -235,6 +251,9 @@ Ausgang; `modul-03-spec.md` §Ziel-Form: Architektur-Sicht).
 | `ARC-017` | ausführendes System einer Auflage | Driven Adapter | Auftrag, Ergebnis |
 | `ARC-018` | Nachweisablage | Driven Adapter | Kennungen, Zustände, Prüfwerte |
 | `ARC-019` | Konfigurations- und Secret-Quelle | Driven Adapter | Konfigurationsstand, Schlüsselmaterial |
+| `ARC-022` | Prüfstelle | Driven Adapter | Ergebnis je Aufrufweg |
+| `ARC-023` | Entscheidungsinstanz | Driving Adapter | Entzugssignal |
+| `ARC-024` | Prüfer, Betreiber | Driving Adapter | Abruf, Nachweise, Prüfergebnis, Ausnahme von der Löschung |
 
 Bei der eingebetteten Integration liegen `ARC-009` und `ARC-016` im selben Prozess wie die geschützte Anwendung; die
 Anwendung gehört dort zum Vertrauensbereich.
