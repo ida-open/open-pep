@@ -28,7 +28,37 @@ Schnittstellen im Prozess (`SPEC-646` dort). Ein Netzprotokoll dafür wurde am 2
 gefunden. Sidecar und eigenständiger HTTP-Proxy laufen getrennt vom BLF. Die Umsetzung von `blf-decision` und den
 zugehörigen Verträgen in `blf-api` steht in Open IAM noch aus.
 
-**Vorschlag:** Den Fernzugriff liefert Open IAM, weil er zu dessen veröffentlichtem Vertrag gehört.
+Open IAM hat am 2027-01-01 mitgeteilt, dass die Verbindung auch dort nicht festgelegt ist und dass beide Repos sie
+gemeinsam klären sollen, bevor Open PEP seinen BLF-Adapter baut. Dort ist `slice-828` geplant: die drei Ports und ihre
+Typen in `blf-api` sowie `PEP-CT-01` bis `PEP-CT-07` in `blf-testing`. Den Transport zu einem Enforcement Point in einem
+anderen Prozess schließt dieser Plan ausdrücklich aus. Er nutzt daher nur einem Open PEP in derselben Anwendung oder
+einem, das die Verbindung selbst mitbringt.
+
+**Stand der Klärung:** Open IAM hat am 2027-01-01 in Aussicht gestellt, Protokoll, Gegenstelle und Client als eigene,
+optionale Module zu liefern (dort `slice-830`). Das steht unter dem Vorbehalt, dass dessen Lastenheft ergänzt und
+freigegeben wird. Der Client setzt dieselben Ports aus `blf-api` um; der BLF-Adapter von Open PEP bleibt dadurch gleich,
+ob der BLF im selben Prozess läuft oder entfernt ist. Die 2 s je Entscheidung und Eröffnung sind Bedarf von Open PEP,
+keine Zusage. Open PEP liest den Entwurf vor der Annahme gegen.
+
+**Was Open PEP von der Verbindung braucht:**
+
+| Thema | Bedarf |
+|---|---|
+| Aufrufe zum BLF | `decide`, `fulfil`, `open`, `status`, `report`; Entscheidung und Eröffnung je höchstens 2 s |
+| Aufrufe vom BLF | `notify` und `requestInventory`, auch wenn der BLF Open PEP nicht direkt erreichen kann |
+| Replikate | eine Mitteilung erreicht das Replikat, das den Zugriff führt; die Beendigung beginnt höchstens 1 s nach Eingang |
+| Identität | beide Seiten weisen sich gegenseitig aus; Registrierung und Mandant sind daran gebunden |
+| Unklarer Ausgang | nach Abbruch von `open` oder `report` ist der Stand über `status` klärbar, ohne doppelte Wirkung |
+| Registrierung | alle Replikate teilen sich eine; `accessId` ist über Replikate und Neustarts eindeutig |
+| Ausfall eines Replikats | ein anderes Replikat derselben Registrierung darf Mitteilungen zu dessen Zugriffen annehmen und darüber berichten; ohne Nachweis der Wirkung meldet es `EFFECT_UNKNOWN`, nie eine verifizierte Beendigung; seine Annahme beendet die Nachlieferung |
+| Nachweis nach Ausfall | verifiziert ist die Beendigung der Nutzung, wenn das führende Replikat dauerhaft festgehalten ist, eine vertrauenswürdige Quelle das Ende genau dieser Instanz bestätigt und keine Zwischenstation die Verbindung zum Ziel weiterführt; Nichterreichbarkeit genügt nicht |
+| Ausgelöste Zieloperationen | sie werden getrennt als verbleibende Exposition gemeldet, im Normalbetrieb wie nach einem Ausfall |
+| Neustart eines Replikats | es gilt als neues Replikat und führt keine früheren Zugriffe fort |
+| Zustellung | eine Mitteilung gilt erst als zugestellt, wenn das zuständige Replikat sie angenommen hat, nicht schon bei Annahme durch die Verbindung |
+| Bestandsabfrage | sie erreicht alle Replikate; fehlt eine Antwort, ist der Bestand unvollständig und nicht leer |
+| Reihenfolge | Wiederholung und Ordnung bleiben über `noticeId` und `sequence` erkennbar |
+| Version | inkompatible Fassungen werden beim Verbinden erkannt und sperren das BLF-Profil |
+| Nachweis | `PEP-CT-01` bis `PEP-CT-07` laufen auch über die entfernte Verbindung |
 
 **Ausdrücklich NICHT in diesem Slice:**
 
@@ -61,13 +91,13 @@ zugehörigen Verträgen in `blf-api` steht in Open IAM noch aus.
 
 ## 4. Trigger
 
-**Start** (`next` → `in-progress`): Open IAM beginnt mit der Umsetzung der Entscheidungsverträge in `blf-api`, oder das
-BLF-Profil wird für Open PEP priorisiert.
+**Start** (`next` → `in-progress`): Der Entwurf aus `slice-830` von Open IAM liegt zum Gegenlesen vor. Abgeschlossen ist
+die Klärung vor Beginn von wave-009-blf-fernzugriff.
 
 **Rückführungen:**
 
 - `in-progress` → `next`: Entscheidung und Protokollfestlegung erweisen sich als zwei getrennte Vorgänge.
-- `in-progress` → `open`: Open IAM hat über die Zuständigkeit noch nicht entschieden.
+- `in-progress` → `open`: Das Lastenheft von Open IAM wird nicht um den Fernzugriff ergänzt.
 
 ## 5. Closure-Trigger
 
@@ -80,6 +110,14 @@ Beide Liefer-Punkte erfüllt, Änderung auf dem Hauptzweig, Closure-Notiz mit Le
 - Der Fernzugriff verlängert die Entscheidung; die Fristen aus
   [`LH-QA-03`](../../../../spec/lastenheft.md#lh-qa-03--resilienz-und-entzug) gelten unverändert. — **Ausgang:** offen
   bis zur Closure.
+
+- Solange eine Maßnahme nicht verifiziert ist, verweigert der BLF jede neue Erlaubnis für dasselbe Paar aus Subjekt und
+  Ressource (`DECISION_MEASURE_PENDING`). Ohne maschinellen Nachweis bliebe die Sperre dauerhaft. Den Vorschlag
+  von Open PEP, einen belegten Nachweis durch zwei berechtigte Personen zuzulassen, prüft Open IAM gegen sein
+  Lastenheft; zugesagt ist er nicht. — **Ausgang:** offen bis zur Closure.
+- Open IAM prüft für `slice-828`, ausgelöste Zieloperationen in `EnforcementReport` getrennt zu melden; dessen Form ist
+  bis dahin nicht stabil. Ändert sie sich, sind in der Spezifikation die Durchsetzungsberichte (LH-FA-15.a) und die
+  Beendigung (LH-FA-12.a) nachzuziehen. — **Ausgang:** offen bis zur Closure.
 
 ## 7. Closure-Notiz
 

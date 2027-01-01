@@ -60,28 +60,21 @@ Diese Datei dupliziert sie nicht.
 
 | Target | Vertrag | Bindung |
 |---|---|---|
-| `make docs-check` | Doku-Referenzen (d-check); das Gate, das die Vorlage mitbringt | — |
-| `<make-target>` | <was prüft es> | — |
-| `<make-target>` | <…> | — |
-| `<make-target>` | <…> | ADR-<NNNN> |
-| `<make-target>` | <…>, bootstrap-aware | Schwelle X %, M<n> → Y % |
-| `<make-target>` | <…> | bootstrap via `CO-<NNN>` bis <Slice/Welle> |
-| `make gates` | alle inneren Gates | — |
-| `<make-target>` | gates + extras | — |
-| `<make-target>` | volle Closure | Image-Hash `sha256:…` (Modul 14) |
-| `make <gate-mit-grenze>` | <…>; Grenze und Ausgänge in der verlinkten Datei | ADR-<NNNN> |
+| `make docs-check` | Doku-Referenzen und Dokumentregeln nach `.d-check.yml`, einzeln aufrufbar | Tool-Pin (Digest) in `d-check.mk` |
+| `make gates` | alle Gates dieses Repos: Umgebung, Integrität der Baseline und Doku-Gate; danach der Gate-Nachweis | — |
+
+In `make gates` läuft die docker-lose Fassung `make docs-check-host`.
 
 **Werkzeuge — genannt, weil der Lauf sie braucht, aber kein Gate:**
 
 | Target | Tut was | Bindung |
 |---|---|---|
-| `make <mover>` | bewegt <…>, prüft nichts | kein Gate |
-| `make <messung>` | misst <…> gegen <Schwelle> | kein Gate, ADR-<NNNN> |
-| `make <vorschau>` | sagt, was <schreibender Lauf> täte; Ausgänge und Sperren in der verlinkten Datei | kein Gate |
+| — | keine eigenen Werkzeug-Targets; `repo.mk` enthält keine Targets | — |
 
-**Aktueller Lauf-Status:** CI-Badge bzw. lokal `make help` / `make gates`.
-**Rote Gates:** Begründung im verlinkten `CO-<NNN>` (siehe Bindung-Spalte), Modul 7.
-**Nicht behauptet** (geplant): `<make-target-1>`, `<make-target-2>` (Welle <n>).
+**Aktueller Lauf-Status:** lokal `make gates`; eine CI ist nicht eingerichtet.
+**Rote Gates:** keine; es gibt keinen Carveout.
+**Nicht behauptet:** Gates für Code (Build, Tests, Architektur). Sie entstehen mit dem ersten Code, siehe
+[Roadmap](../docs/plan/planning/in-progress/roadmap.md).
 
 **Targets der Werkzeug-Fragmente:** [`mk/ai-harness-init.md`](mk/ai-harness-init.md) — der Teil dieses Index, den
 `ai-harness-init` bei jedem Lauf neu schreibt; was das Repo über eines dieser Targets entscheidet, steht in dieser
@@ -100,8 +93,13 @@ Zeile. Zu `make environment-check`: Grenze und Ausgänge in
 
 
 
-- <…>
-- <…>
+- Ohne gültige Entscheidung keine Weiterleitung: Ein Fehler, ein Ausfall oder eine fehlende Konfiguration öffnet nie
+  einen Zugriff (LH-FA-13).
+- Keine Pflichtprüfung ist abwählbar, auch nicht in Tests oder Beispielen (LH-RB-06).
+- Tokens, Secrets und Kontextwerte stehen nie in Logs, Metriken, Nachweisen oder Testausgaben (LH-QA-04).
+- Kern und Anwendungsschicht kennen kein Produkt, kein Transportprotokoll und keinen BLF (LH-RB-06).
+- Kein eigener Identity Provider, keine allgemeine Policy Engine, keine Firewall (Lastenheft §5).
+- Das Repo ist öffentlich: keine echten Zugangsdaten, Personendaten oder internen Adressen, auch nicht als Testdaten.
 
 ## Minimal agent workflow
 
@@ -127,6 +125,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `grundlagen-harness-dateien.md`
 drei bis fünf **geordnete** Zeiger, was ein neuer Mensch zuerst liest und was
 bei Bedarf; eine Leseordnung, die alles nennt, ist keine.
 
-1. <zuerst — z. B. `AGENTS.md` §Hard Rules>
-2. <dann — z. B. `spec/lastenheft.md`>
-3. <bei Bedarf — z. B. `harness/conventions.md`>
+1. [`README.md`](../README.md) — Zweck und Stand des Projekts.
+2. [`spec/lastenheft.md`](../spec/lastenheft.md) — Geltungsbereich (§1), Anforderungen und Grenzen (§5).
+3. [`AGENTS.md`](../AGENTS.md) — harte Regeln (§3) und Arbeitsablauf (§6).
+4. Bei Bedarf [`conventions.md`](conventions.md) — Baseline, Kennungen und Adaptionen.
