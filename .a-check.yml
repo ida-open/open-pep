@@ -1,9 +1,11 @@
 # .a-check.yml — die Regeln von make architecture-check (LH-RB-06, ADR-0001). Die erlaubten Kanten folgen der
 # Schichttabelle in spec/architecture.md §2; ein Diff an dieser Datei ist eine Aenderung der Architekturregel.
-# Verzeichnisse: ein Adapter liegt unter adapters/driving/<name> oder adapters/driven/<name>, eine Referenzkomposition
-# unter compositions/<name>. Die Adapter des BLF-Profils heissen adapters/driving/blf und adapters/driven/blf.
-# Kopplung: Ein neues Modul des Frameworks braucht seine Schicht, seine Kanten, seine Zeile unter shapes und seine Wurzel
-# unter resolution; jede Regel hat ihr Negativbeispiel in tools/repo/architecture-fixtures.sh.
+# Verzeichnisse: ein Modul des Frameworks liegt unter modules/open-pep-<name>, ein Adapter unter adapters/driving/<name>
+# oder adapters/driven/<name>, eine Referenzkomposition unter compositions/<name>. Die Adapter des BLF-Profils heissen
+# adapters/driving/blf und adapters/driven/blf.
+# Kopplung: Ein neues Modul des Frameworks braucht seine Schicht, seine Kanten, seinen Ort unter build_edges, seine Zeile
+# unter shapes und seine Wurzel unter resolution; jede Regel hat ihr Negativbeispiel in
+# tools/repo/architecture-fixtures.sh.
 version: 1
 languages:
   kotlin: ["**/*.kt"]
@@ -11,10 +13,10 @@ languages:
 # nur die Testquellen und Build-Ausgaben an den festen Modulorten, kein Paket gleichen Namens.
 exclude:
   - "build.gradle.kts"
-  - "open-pep-*/src/test/**"
+  - "modules/open-pep-*/src/test/**"
   - "adapters/*/*/src/test/**"
   - "compositions/*/src/test/**"
-  - "open-pep-*/build/**"
+  - "modules/open-pep-*/build/**"
   - "adapters/*/*/build/**"
   - "compositions/*/build/**"
   - ".claude/**"
@@ -22,13 +24,13 @@ exclude:
 coverage: fail
 cycles: fail
 layers:
-  domain: {globs: ["open-pep-domain/**"], role: domain}
-  driving-ports: {globs: ["open-pep-api/**"], role: port, direction: inbound}
-  driven-ports: {globs: ["open-pep-adapter-api/**"], role: port, direction: outbound}
-  core: {globs: ["open-pep-core/**"], role: app}
-  testkit: {globs: ["open-pep-testkit/**"]}
-  context-verifier: {globs: ["open-pep-context-verifier/**"]}
-  bom: {globs: ["open-pep-bom/**"]}
+  domain: {globs: ["modules/open-pep-domain/**"], role: domain}
+  driving-ports: {globs: ["modules/open-pep-api/**"], role: port, direction: inbound}
+  driven-ports: {globs: ["modules/open-pep-adapter-api/**"], role: port, direction: outbound}
+  core: {globs: ["modules/open-pep-core/**"], role: app}
+  testkit: {globs: ["modules/open-pep-testkit/**"]}
+  context-verifier: {globs: ["modules/open-pep-context-verifier/**"]}
+  bom: {globs: ["modules/open-pep-bom/**"]}
   driving: {globs: ["adapters/driving/**"], role: adapter, direction: driving}
   driven: {globs: ["adapters/driven/**"], role: adapter, direction: driven}
   composition: {globs: ["compositions/**"]}
@@ -62,6 +64,15 @@ edges:
 build_edges:
   dialect: gradle-kotlin
   files: ["**/build.gradle.kts"]
+  # Der Projektname nennt das Verzeichnis nicht; Kopplung: dieselben Orte stehen in settings.gradle.kts.
+  modules:
+    ":open-pep-domain": "modules/open-pep-domain"
+    ":open-pep-api": "modules/open-pep-api"
+    ":open-pep-adapter-api": "modules/open-pep-adapter-api"
+    ":open-pep-core": "modules/open-pep-core"
+    ":open-pep-testkit": "modules/open-pep-testkit"
+    ":open-pep-context-verifier": "modules/open-pep-context-verifier"
+    ":open-pep-bom": "modules/open-pep-bom"
 # Die Spalte adapter unter tech vergleicht a-check als Teil des Pfads; Testkit und Kompositionen sperrt diese Liste fuer
 # den BLF unabhaengig vom Paketnamen.
 forbidden_constructs:
@@ -82,24 +93,24 @@ qualified_names: [kotlin]
 tech:
   - pattern: '^(java\.(io|net|nio|rmi|sql)|javax|jakarta|com|org|net|kotlinx|okhttp3|reactor|io\.(grpc|helidon|ktor|lettuce|micrometer|micronaut|nats|netty|opentelemetry|quarkus|smallrye|undertow|vertx))\.'
     match: regex
-    adapter: ["adapters/", "compositions/", "open-pep-testkit/"]
+    adapter: ["adapters/", "compositions/", "modules/open-pep-testkit/"]
   - {pattern: "io.github.pt9912.openiam", adapter: ["adapters/driving/blf", "adapters/driven/blf"]}
 # Die Build-Datei eines Framework-Moduls traegt nur, was hier steht; so ist auch ein Alias des Versionskatalogs, den
 # build_edges nicht aufloest, ein Befund.
 shapes:
-  - {files: ["open-pep-domain/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-library`; alias(libs.plugins.kotlin.jvm) }']}
-  - {files: ["open-pep-api/build.gradle.kts", "open-pep-adapter-api/build.gradle.kts", "open-pep-context-verifier/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-library`; alias(libs.plugins.kotlin.jvm) }', 'dependencies { api(project(":open-pep-domain")) }']}
-  - {files: ["open-pep-core/build.gradle.kts", "open-pep-testkit/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-library`; alias(libs.plugins.kotlin.jvm) }', 'dependencies { api(project(":open-pep-domain")); api(project(":open-pep-api")); api(project(":open-pep-adapter-api")) }']}
-  - {files: ["open-pep-bom/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-platform` }', {pattern: 'dependencies\{constraints\{(api\(project\(":open-pep-[a-z-]+"\)\);?)+\}\}', match: regex}]}
+  - {files: ["modules/open-pep-domain/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-library`; alias(libs.plugins.kotlin.jvm) }']}
+  - {files: ["modules/open-pep-api/build.gradle.kts", "modules/open-pep-adapter-api/build.gradle.kts", "modules/open-pep-context-verifier/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-library`; alias(libs.plugins.kotlin.jvm) }', 'dependencies { api(project(":open-pep-domain")) }']}
+  - {files: ["modules/open-pep-core/build.gradle.kts", "modules/open-pep-testkit/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-library`; alias(libs.plugins.kotlin.jvm) }', 'dependencies { api(project(":open-pep-domain")); api(project(":open-pep-api")); api(project(":open-pep-adapter-api")) }']}
+  - {files: ["modules/open-pep-bom/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-platform` }', {pattern: 'dependencies\{constraints\{(api\(project\(":open-pep-[a-z-]+"\)\);?)+\}\}', match: regex}]}
 resolution:
   kotlin:
     mode: fixed-root
     package_base: "io.github.pt9912.openpep"
     target_by_file: true
     roots:
-      - open-pep-domain/src/main/kotlin/io/github/pt9912/openpep
-      - open-pep-api/src/main/kotlin/io/github/pt9912/openpep
-      - open-pep-adapter-api/src/main/kotlin/io/github/pt9912/openpep
-      - open-pep-core/src/main/kotlin/io/github/pt9912/openpep
-      - open-pep-testkit/src/main/kotlin/io/github/pt9912/openpep
-      - open-pep-context-verifier/src/main/kotlin/io/github/pt9912/openpep
+      - modules/open-pep-domain/src/main/kotlin/io/github/pt9912/openpep
+      - modules/open-pep-api/src/main/kotlin/io/github/pt9912/openpep
+      - modules/open-pep-adapter-api/src/main/kotlin/io/github/pt9912/openpep
+      - modules/open-pep-core/src/main/kotlin/io/github/pt9912/openpep
+      - modules/open-pep-testkit/src/main/kotlin/io/github/pt9912/openpep
+      - modules/open-pep-context-verifier/src/main/kotlin/io/github/pt9912/openpep

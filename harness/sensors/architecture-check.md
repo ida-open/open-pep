@@ -26,6 +26,7 @@ Schichttabelle in [`architecture.md` §2](../../spec/architecture.md#2-schichten
 | Alles liegt in einer Schicht, Module nur an festen Orten | `layer-unassigned`, `module-place` | `coverage`, `tools/repo/architecture.sh` |
 | Quelltext und Build-Dateien nur in Kotlin und in beurteilbarer Form | `java-source`, `groovy-build`, `unjudged` | `tools/repo/architecture.sh` |
 | Jede Quellwurzel steht unter `resolution`, keine Gruppe ist von der Prüfsumme ausgenommen | `root-missing`, `trusted-group` | `tools/repo/architecture.sh` |
+| Jedes Framework-Modul steht mit seinem Ort unter `build_edges` | `place-missing` | `tools/repo/architecture.sh` |
 | Adapter und Kompositionen nutzen das Testkit allein in Tests | `testkit-leak`, `forbidden-construct` | `forbidden_constructs`, `tools/repo/architecture.sh` |
 | Die BOM nennt jedes Framework-Modul | `bom-missing` | `tools/repo/architecture.sh` |
 
@@ -55,15 +56,17 @@ verbotene Gegenkante auch einen Zyklus schließt. Erlaubte Formen müssen grün 
    einer Zeichenkette stehen.
 7. **Erzeugter Code.** Was unter `build/` eines Moduls liegt, prüft das Gate nicht; seine Abhängigkeiten stehen in der
    Build-Datei und gelten.
-8. **Build-Logik.** Was die Build-Datei im Wurzelverzeichnis oder ein Plugin einem Modul hinzufügt, sieht das
+8. **Build-Logik.** Das Verzeichnis eines Projekts nennt `build_edges`; ob `settings.gradle.kts` dasselbe einbindet,
+   prüft niemand. Was die Build-Datei im Wurzelverzeichnis oder ein Plugin einem Modul hinzufügt, sieht das
    Gate nicht.
 
 ## Ein Modul hinzufügen
 
 - **Adapter:** `adapters/driving/<name>` oder `adapters/driven/<name>`; **Komposition:** `compositions/<name>`. Die
   Regeln gelten ab der ersten Datei; die Quellwurzel kommt unter `resolution`.
-- **Framework-Modul:** Schicht, Kanten, Zeile unter `shapes`, Wurzel unter `resolution` und Negativbeispiel in
-  `tools/repo/architecture-fixtures.sh`, dazu der Eintrag in `open-pep-bom`.
+- **Framework-Modul:** `modules/open-pep-<name>`; Schicht, Kanten, Ort unter `build_edges`, Zeile unter `shapes`, Wurzel
+  unter `resolution` und Negativbeispiel in `tools/repo/architecture-fixtures.sh`, dazu der Name in
+  `settings.gradle.kts` und der Eintrag in `open-pep-bom`.
 
 Ein Diff an `.a-check.yml`, der etwas erlaubt, ändert eine Architekturregel; dafür gilt `AGENTS.md` §3.6.
 

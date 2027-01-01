@@ -6,6 +6,8 @@
 #                blf-api. Gradle loest nur Abhaengigkeiten mit Pruefsumme auf; damit sind auch mittelbare erfasst.
 #   trusted-group Die Pruefsummenliste nimmt nichts pauschal aus; sonst fehlten dort mittelbare Abhaengigkeiten.
 #   root-missing Jede Quellwurzel steht unter resolution; sonst loeste a-check einen Import in das Modul nicht auf.
+#   place-missing Jedes Modul unter modules/ steht mit seinem Ort unter build_edges; sonst raet a-check das
+#                Verzeichnis und laesst eine Kante bei zwei gleichnamigen unbeurteilt.
 #   testkit-leak Ein Adapter oder eine Komposition nutzt das Testkit allein als testImplementation, je Zeile ein Aufruf.
 #   java-source  Keine Java-Quelldatei: a-check erkennt in Java keinen ausgeschriebenen Namen ohne Import.
 #   groovy-build Keine Groovy-Build-Datei: Gradle zieht build.gradle der geprueften build.gradle.kts vor.
@@ -58,7 +60,7 @@ done < <(sed -nE 's/^  (.+\.kt:[0-9]+: .*)/\1/p' <<<"$hinweise")
 
 # Ausgenommen sind versteckte Verzeichnisse der Wurzel und die Build-Ausgaben an den festen Modulorten.
 mapfile -t dateien < <(find . -regextype posix-extended -type d \
-	-regex '\./(\.[^/]+|build|(open-pep-[^/]+|adapters/[^/]+/[^/]+|compositions/[^/]+)/build)' -prune -o -type f \
+	-regex '\./(\.[^/]+|build|(modules/open-pep-[^/]+|adapters/[^/]+/[^/]+|compositions/[^/]+)/build)' -prune -o -type f \
 	\( -name '*.kt' -o -name '*.java' -o -name '*.gradle' -o -name '*.gradle.kts' -o -name '*.toml' \
 	-o -name verification-metadata.xml \) -printf '%P\n' | LC_ALL=C sort)
 # Die leere Datei haelt grep auch ohne Treffer in der Liste beim Lesen von Dateien.
@@ -82,7 +84,7 @@ for datei in "${dateien[@]}"; do
 	build.gradle.kts) ;;
 	*/build.gradle.kts)
 		modulbuilds+=("$datei")
-		[[ "$datei" =~ ^(open-pep-[a-z-]+|adapters/(driving|driven)/[^/]+|compositions/[^/]+)/build\.gradle\.kts$ ]] ||
+		[[ "$datei" =~ ^(modules/open-pep-[a-z-]+|adapters/(driving|driven)/[^/]+|compositions/[^/]+)/build\.gradle\.kts$ ]] ||
 			befund "$datei:1: module-place: kein Ort fuer ein Modul"
 		;;
 	esac
@@ -119,16 +121,18 @@ for datei in "${modulbuilds[@]}"; do
 		grep -avE '^[0-9]+:[[:space:]]*testImplementation\(project\(":open-pep-testkit"\)\)[[:space:]]*$')
 done
 
-for wurzel in open-pep-*/src/main/kotlin adapters/*/*/src/main/kotlin compositions/*/src/main/kotlin; do
+for wurzel in modules/*/src/main/kotlin adapters/*/*/src/main/kotlin compositions/*/src/main/kotlin; do
 	[ ! -d "$wurzel" ] || grep -qE "^ +- $wurzel(/|\$)" .a-check.yml ||
 		befund "$wurzel:1: root-missing: fehlt unter resolution in .a-check.yml"
 done
 
-bom="$(sed -e 's#/\*.*\*/##' -e '/\/\*/,/\*\//d' open-pep-bom/build.gradle.kts)"
-for datei in open-pep-*/build.gradle.kts; do
-	modul="${datei%/*}"
+bom="$(sed -e 's#/\*.*\*/##' -e '/\/\*/,/\*\//d' modules/open-pep-bom/build.gradle.kts)"
+for datei in modules/open-pep-*/build.gradle.kts; do
+	modul="$(basename "${datei%/*}")"
+	grep -qxF "    \":$modul\": \"modules/$modul\"" .a-check.yml ||
+		befund "$datei:1: place-missing: der Ort von :$modul fehlt unter build_edges in .a-check.yml"
 	[ "$modul" = open-pep-bom ] || grep -qE "^[[:space:]]*api\(project\(\":$modul\"\)\)" <<<"$bom" ||
-		befund "open-pep-bom/build.gradle.kts:1: bom-missing: $modul fehlt"
+		befund "modules/open-pep-bom/build.gradle.kts:1: bom-missing: $modul fehlt"
 done
 
 exit "$status"

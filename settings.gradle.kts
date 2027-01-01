@@ -14,7 +14,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "open-pep"
 
-include(
+// Der Projektname bleibt ohne Verzeichnis: `:open-pep-core` liegt unter modules/open-pep-core.
+listOf(
     "open-pep-domain",
     "open-pep-api",
     "open-pep-adapter-api",
@@ -22,7 +23,10 @@ include(
     "open-pep-testkit",
     "open-pep-context-verifier",
     "open-pep-bom",
-)
+).forEach {
+    include(it)
+    project(":$it").projectDir = file("modules/$it")
+}
 
 // Ein Verzeichnis mit Build-Datei, das hier nicht eingebunden ist, bricht jeden Lauf ab: Sein Code bliebe ungeprueft.
 fun alle(projekt: ProjectDescriptor): List<ProjectDescriptor> = projekt.children.flatMap { listOf(it) + alle(it) }

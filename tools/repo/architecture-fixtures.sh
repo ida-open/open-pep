@@ -25,18 +25,18 @@ typ() {
 	mkdir -p "$basis/$1/$quelle/$2"
 	printf 'package %s.%s\n\npublic interface %s\n' "$paket" "$2" "$3" >"$basis/$1/$quelle/$2/$3.kt"
 }
-typ open-pep-domain domain Modell
+typ modules/open-pep-domain domain Modell
 # Die Quellwurzeln der erdachten Adapter und Kompositionen; resolution ist der letzte Block der Regeln.
 for ort in adapters/driving/{eins,vier,blf} adapters/driven/{zwei,vier,blf} compositions/{drei,vier}; do
 	echo "      - $ort/$quelle" >>"$basis/.a-check.yml"
 done
-typ open-pep-api api Eingang
-typ open-pep-adapter-api adapterapi Ausgang
-typ open-pep-core core Ablauf
-typ open-pep-testkit testkit Vertragsfall
-typ open-pep-context-verifier contextverifier Pruefung
-for modul in "$repo"/open-pep-*/; do
-	modul="$(basename "$modul")"
+typ modules/open-pep-api api Eingang
+typ modules/open-pep-adapter-api adapterapi Ausgang
+typ modules/open-pep-core core Ablauf
+typ modules/open-pep-testkit testkit Vertragsfall
+typ modules/open-pep-context-verifier contextverifier Pruefung
+for modul in "$repo"/modules/open-pep-*/; do
+	modul="modules/$(basename "$modul")"
 	mkdir -p "$basis/$modul"
 	cp "$repo/$modul/build.gradle.kts" "$basis/$modul/"
 done
@@ -96,7 +96,7 @@ kante() {
 		datei compositions/drei/build.gradle.kts ''
 		datei "$build" "dependencies {\n    implementation(project(\":$projekt\"))\n}"
 		case "$build" in
-		open-pep-*) pruefe "$build haengt von $projekt ab" "$build shape-unlisted" ${regel:+"$build $regel"} ;;
+		modules/open-pep-*) pruefe "$build haengt von $projekt ab" "$build shape-unlisted" ${regel:+"$build $regel"} ;;
 		*) pruefe "$build haengt von $projekt ab" ${regel:+"$build $regel"} ;;
 		esac
 	done
@@ -106,27 +106,27 @@ neu
 pruefe "Bestand"
 
 # Schichttabelle: jede verbotene Richtung als Import.
-import open-pep-domain domain core-impurity $paket.{api.Eingang,adapterapi.Ausgang,core.Ablauf}
-import open-pep-domain domain wrong-direction $paket.{testkit.Vertragsfall,contextverifier.Pruefung}
-import open-pep-api api wrong-direction $paket.{adapterapi.Ausgang,core.Ablauf,testkit.Vertragsfall,contextverifier.Pruefung}
-import open-pep-adapter-api adapterapi wrong-direction $paket.{api.Eingang,core.Ablauf,testkit.Vertragsfall,contextverifier.Pruefung}
-import open-pep-core core wrong-direction $paket.{testkit.Vertragsfall,contextverifier.Pruefung}
-import open-pep-testkit testkit wrong-direction $paket.{core.Ablauf,contextverifier.Pruefung}
-import open-pep-context-verifier contextverifier wrong-direction $paket.{api.Eingang,adapterapi.Ausgang,core.Ablauf,testkit.Vertragsfall}
-import open-pep-core core '' $paket.{domain.Modell,api.Eingang,adapterapi.Ausgang} java.util.UUID java.time.Instant
+import modules/open-pep-domain domain core-impurity $paket.{api.Eingang,adapterapi.Ausgang,core.Ablauf}
+import modules/open-pep-domain domain wrong-direction $paket.{testkit.Vertragsfall,contextverifier.Pruefung}
+import modules/open-pep-api api wrong-direction $paket.{adapterapi.Ausgang,core.Ablauf,testkit.Vertragsfall,contextverifier.Pruefung}
+import modules/open-pep-adapter-api adapterapi wrong-direction $paket.{api.Eingang,core.Ablauf,testkit.Vertragsfall,contextverifier.Pruefung}
+import modules/open-pep-core core wrong-direction $paket.{testkit.Vertragsfall,contextverifier.Pruefung}
+import modules/open-pep-testkit testkit wrong-direction $paket.{core.Ablauf,contextverifier.Pruefung}
+import modules/open-pep-context-verifier contextverifier wrong-direction $paket.{api.Eingang,adapterapi.Ausgang,core.Ablauf,testkit.Vertragsfall}
+import modules/open-pep-core core '' $paket.{domain.Modell,api.Eingang,adapterapi.Ausgang} java.util.UUID java.time.Instant
 
 # Dieselbe Tabelle als Abhaengigkeit im Build, auch fuer Adapter und Kompositionen.
-kante open-pep-domain/build.gradle.kts core-impurity open-pep-api open-pep-adapter-api open-pep-core adapters:driving:eins
-kante open-pep-domain/build.gradle.kts wrong-direction open-pep-testkit open-pep-context-verifier compositions:drei
-kante open-pep-api/build.gradle.kts wrong-direction open-pep-adapter-api open-pep-core open-pep-testkit compositions:drei
-kante open-pep-adapter-api/build.gradle.kts wrong-direction open-pep-api open-pep-core open-pep-testkit compositions:drei
-kante open-pep-api/build.gradle.kts port-impurity adapters:driving:eins adapters:driven:zwei
-kante open-pep-adapter-api/build.gradle.kts port-impurity adapters:driving:eins adapters:driven:zwei
-kante open-pep-core/build.gradle.kts app-impurity adapters:driving:eins adapters:driven:zwei
-kante open-pep-core/build.gradle.kts wrong-direction open-pep-testkit compositions:drei
-kante open-pep-testkit/build.gradle.kts wrong-direction open-pep-core adapters:driving:eins adapters:driven:zwei \
+kante modules/open-pep-domain/build.gradle.kts core-impurity open-pep-api open-pep-adapter-api open-pep-core adapters:driving:eins
+kante modules/open-pep-domain/build.gradle.kts wrong-direction open-pep-testkit open-pep-context-verifier compositions:drei
+kante modules/open-pep-api/build.gradle.kts wrong-direction open-pep-adapter-api open-pep-core open-pep-testkit compositions:drei
+kante modules/open-pep-adapter-api/build.gradle.kts wrong-direction open-pep-api open-pep-core open-pep-testkit compositions:drei
+kante modules/open-pep-api/build.gradle.kts port-impurity adapters:driving:eins adapters:driven:zwei
+kante modules/open-pep-adapter-api/build.gradle.kts port-impurity adapters:driving:eins adapters:driven:zwei
+kante modules/open-pep-core/build.gradle.kts app-impurity adapters:driving:eins adapters:driven:zwei
+kante modules/open-pep-core/build.gradle.kts wrong-direction open-pep-testkit compositions:drei
+kante modules/open-pep-testkit/build.gradle.kts wrong-direction open-pep-core adapters:driving:eins adapters:driven:zwei \
 	compositions:drei
-kante open-pep-context-verifier/build.gradle.kts wrong-direction open-pep-api open-pep-core adapters:driving:eins \
+kante modules/open-pep-context-verifier/build.gradle.kts wrong-direction open-pep-api open-pep-core adapters:driving:eins \
 	adapters:driven:zwei compositions:drei
 kante adapters/driving/vier/build.gradle.kts port-direction-mismatch open-pep-adapter-api
 kante adapters/driven/vier/build.gradle.kts port-direction-mismatch open-pep-api
@@ -152,16 +152,16 @@ kante compositions/vier/build.gradle.kts '' open-pep-core open-pep-context-verif
 	adapters:driven:zwei open-pep-domain open-pep-api open-pep-adapter-api open-pep-bom
 
 neu
-datei open-pep-api/$quelle/api/Fall.kt "package $paket.api\n\nimport $paket.adapterapi.Ausgang"
-datei open-pep-adapter-api/$quelle/adapterapi/Fall.kt "package $paket.adapterapi\n\nimport $paket.api.Eingang"
-pruefe "Zyklus zwischen den Ports" "open-pep-api/$quelle/api/Fall.kt wrong-direction" \
-	"open-pep-adapter-api/$quelle/adapterapi/Fall.kt wrong-direction" \
-	"open-pep-adapter-api/$quelle/adapterapi/Fall.kt cycle"
+datei modules/open-pep-api/$quelle/api/Fall.kt "package $paket.api\n\nimport $paket.adapterapi.Ausgang"
+datei modules/open-pep-adapter-api/$quelle/adapterapi/Fall.kt "package $paket.adapterapi\n\nimport $paket.api.Eingang"
+pruefe "Zyklus zwischen den Ports" "modules/open-pep-api/$quelle/api/Fall.kt wrong-direction" \
+	"modules/open-pep-adapter-api/$quelle/adapterapi/Fall.kt wrong-direction" \
+	"modules/open-pep-adapter-api/$quelle/adapterapi/Fall.kt cycle"
 
 # Protokolle, Produkte und BLF: als Import, als ausgeschriebener Name und als Abhaengigkeit.
-for ziel in "open-pep-domain domain core-impurity" "open-pep-api api port-impurity" \
-	"open-pep-adapter-api adapterapi port-impurity" "open-pep-core core app-impurity" \
-	"open-pep-context-verifier contextverifier tech-leak"; do
+for ziel in "modules/open-pep-domain domain core-impurity" "modules/open-pep-api api port-impurity" \
+	"modules/open-pep-adapter-api adapterapi port-impurity" "modules/open-pep-core core app-impurity" \
+	"modules/open-pep-context-verifier contextverifier tech-leak"; do
 	read -r modul teil regel <<<"$ziel"
 	import "$modul" "$teil" "$regel,import-unlisted" java.net.http.HttpClient io.netty.channel.Channel org.springframework.web.Filter \
 		io.github.pt9912.openiam.blf.api.AccessPort
@@ -176,8 +176,8 @@ for ziel in "open-pep-domain domain core-impurity" "open-pep-api api port-impuri
 	pruefe "$modul haengt ueber den Katalog von einem Produkt ab" "$modul/build.gradle.kts shape-unlisted"
 done
 neu
-datei open-pep-bom/build.gradle.kts 'dependencies {\n    api("fremde.gruppe:produkt:1.0")\n}'
-pruefe "open-pep-bom nennt ein Produkt" "open-pep-bom/build.gradle.kts shape-unlisted"
+datei modules/open-pep-bom/build.gradle.kts 'dependencies {\n    api("fremde.gruppe:produkt:1.0")\n}'
+pruefe "open-pep-bom nennt ein Produkt" "modules/open-pep-bom/build.gradle.kts shape-unlisted"
 for ort in adapters/driving/eins adapters/driven/zwei; do
 	neu
 	datei $ort/src/main/kotlin/Fall.kt 'import io.github.pt9912.openiam.blf.api.AccessPort\nimport java.net.http.HttpClient'
@@ -189,7 +189,7 @@ for ort in adapters/driving/eins adapters/driven/zwei; do
 	pruefe "$(dirname $ort)/blf nutzt blf-api"
 done
 
-import open-pep-testkit testkit tech-leak,forbidden-construct io.github.pt9912.openiam.blf.api.AccessPort
+import modules/open-pep-testkit testkit tech-leak,forbidden-construct io.github.pt9912.openiam.blf.api.AccessPort
 neu
 datei compositions/drei/src/main/kotlin/Fall.kt 'import io.github.pt9912.openiam.blf.api.AccessPort'
 pruefe "Komposition importiert den BLF" "compositions/drei/src/main/kotlin/Fall.kt forbidden-construct" \
@@ -236,21 +236,43 @@ pruefe "Quelldatei ohne Schicht" "sonstiges/src/main/kotlin/Fall.kt layer-unassi
 neu
 datei sonstiges/build.gradle.kts ''
 pruefe "Modul ohne Schicht" "sonstiges/build.gradle.kts layer-unassigned" "sonstiges/build.gradle.kts module-place"
+# Ein Modul des Frameworks liegt allein unter modules/open-pep-<name>.
+for ort in open-pep-core open-pep-neu modules/neu; do
+	neu
+	datei $ort/build.gradle.kts ''
+	pruefe "Modul in $ort" "$ort/build.gradle.kts layer-unassigned" "$ort/build.gradle.kts module-place"
+	neu
+	datei $ort/src/main/kotlin/Fall.kt "package $paket.fall"
+	# Unter modules/ verlangt das Gate zusaetzlich die Quellwurzel.
+	case "$ort" in modules/*) wurzel="$ort/src/main/kotlin root-missing" ;; *) wurzel="" ;; esac
+	pruefe "Quelldatei in $ort" "$ort/src/main/kotlin/Fall.kt layer-unassigned" ${wurzel:+"$wurzel"}
+done
+for modul in "$repo"/modules/open-pep-*/; do
+	modul="$(basename "$modul")"
+	neu
+	sed -i "/^    \":$modul\": /d" "$baum/.a-check.yml"
+	pruefe "$modul ohne Ort unter build_edges" "modules/$modul/build.gradle.kts place-missing"
+done
 neu
-datei open-pep-core/$quelle/core/build/Fall.kt "package $paket.core.build\n\nimport java.net.http.HttpClient"
-pruefe "Paket namens build" "open-pep-core/$quelle/core/build/Fall.kt app-impurity" \
-	"open-pep-core/$quelle/core/build/Fall.kt import-unlisted"
+datei adapters/driven/open-pep-core/build.gradle.kts ''
+datei modules/open-pep-domain/build.gradle.kts 'dependencies {\n    implementation(project(":open-pep-core"))\n}'
+pruefe "Kante trotz zweitem Verzeichnis gleichen Namens" "modules/open-pep-domain/build.gradle.kts core-impurity" \
+	"modules/open-pep-domain/build.gradle.kts shape-unlisted"
 neu
-datei open-pep-core/$quelle/core/src/test/Fall.kt "package $paket.core.src.test\n\nimport java.net.http.HttpClient"
-pruefe "Paket namens src.test" "open-pep-core/$quelle/core/src/test/Fall.kt app-impurity" \
-	"open-pep-core/$quelle/core/src/test/Fall.kt import-unlisted"
+datei modules/open-pep-core/$quelle/core/build/Fall.kt "package $paket.core.build\n\nimport java.net.http.HttpClient"
+pruefe "Paket namens build" "modules/open-pep-core/$quelle/core/build/Fall.kt app-impurity" \
+	"modules/open-pep-core/$quelle/core/build/Fall.kt import-unlisted"
 neu
-datei open-pep-core/src/test/kotlin/Fall.kt 'import java.net.http.HttpClient'
+datei modules/open-pep-core/$quelle/core/src/test/Fall.kt "package $paket.core.src.test\n\nimport java.net.http.HttpClient"
+pruefe "Paket namens src.test" "modules/open-pep-core/$quelle/core/src/test/Fall.kt app-impurity" \
+	"modules/open-pep-core/$quelle/core/src/test/Fall.kt import-unlisted"
+neu
+datei modules/open-pep-core/src/test/kotlin/Fall.kt 'import java.net.http.HttpClient'
 pruefe "Testquelle"
 neu
 datei adapters/driving/build/build.gradle.kts 'dependencies {\n    implementation(project(":open-pep-core"))\n}'
 pruefe "Adapter namens build" "adapters/driving/build/build.gradle.kts wrong-direction"
-for ort in open-pep-core adapters/driving/eins; do
+for ort in modules/open-pep-core adapters/driving/eins; do
 	neu
 	datei $ort/build.gradle "dependencies { implementation project(':open-pep-testkit') }"
 	pruefe "$ort mit Groovy-Build-Datei" "$ort/build.gradle groovy-build"
@@ -259,32 +281,32 @@ for ort in open-pep-core adapters/driving/eins; do
 	pruefe "$ort mit Untermodul" "$ort/netz/build.gradle.kts module-place"
 done
 neu
-sed -i 's#^ *api(project(":open-pep-core#        // &#' "$baum/open-pep-bom/build.gradle.kts"
-pruefe "BOM mit auskommentiertem Modul" "open-pep-bom/build.gradle.kts bom-missing"
+sed -i 's#^ *api(project(":open-pep-core#        // &#' "$baum/modules/open-pep-bom/build.gradle.kts"
+pruefe "BOM mit auskommentiertem Modul" "modules/open-pep-bom/build.gradle.kts bom-missing"
 neu
-sed -i '/open-pep-core/d' "$baum/open-pep-bom/build.gradle.kts"
-pruefe "BOM ohne ein Modul" "open-pep-bom/build.gradle.kts bom-missing"
+sed -i '/open-pep-core/d' "$baum/modules/open-pep-bom/build.gradle.kts"
+pruefe "BOM ohne ein Modul" "modules/open-pep-bom/build.gradle.kts bom-missing"
 
 # Schreibweisen, die a-check nicht beurteilt.
 neu
-datei open-pep-core/$quelle/core/Fall.kt "package $paket.core; import java.net.http.HttpClient"
-pruefe "package und import in einer Zeile" "open-pep-core/$quelle/core/Fall.kt unjudged"
+datei modules/open-pep-core/$quelle/core/Fall.kt "package $paket.core; import java.net.http.HttpClient"
+pruefe "package und import in einer Zeile" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
 neu
-datei open-pep-core/$quelle/core/Fall.kt "package $paket.core\n\nimport java.util.UUID; import java.net.http.HttpClient"
-pruefe "zwei Importe in einer Zeile" "open-pep-core/$quelle/core/Fall.kt unjudged"
+datei modules/open-pep-core/$quelle/core/Fall.kt "package $paket.core\n\nimport java.util.UUID; import java.net.http.HttpClient"
+pruefe "zwei Importe in einer Zeile" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
 neu
-datei open-pep-core/$quelle/core/Fall.kt "package $paket.core\n\nval fall: java.net.\n    http.HttpClient? = null"
-pruefe "Name ueber zwei Zeilen" "open-pep-core/$quelle/core/Fall.kt unjudged"
+datei modules/open-pep-core/$quelle/core/Fall.kt "package $paket.core\n\nval fall: java.net.\n    http.HttpClient? = null"
+pruefe "Name ueber zwei Zeilen" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
 neu
-datei open-pep-core/$quelle/core/Fall.kt "package $paket.core\n\nimport/* */java.net.http.HttpClient"
-pruefe "Kommentar hinter import" "open-pep-core/$quelle/core/Fall.kt unjudged"
+datei modules/open-pep-core/$quelle/core/Fall.kt "package $paket.core\n\nimport/* */java.net.http.HttpClient"
+pruefe "Kommentar hinter import" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
 
 neu
-datei "open-pep-core/$quelle/core/Ein Fall.kt" "package $paket.core; import java.net.http.HttpClient"
-pruefe "Leerzeichen im Dateinamen" "open-pep-core/$quelle/core/Ein Fall.kt unjudged"
+datei "modules/open-pep-core/$quelle/core/Ein Fall.kt" "package $paket.core; import java.net.http.HttpClient"
+pruefe "Leerzeichen im Dateinamen" "modules/open-pep-core/$quelle/core/Ein Fall.kt unjudged"
 neu
-datei open-pep-core/$quelle/core/Fall.kt "\xef\xbb\xbfimport java.net.http.HttpClient"
-pruefe "Bytereihenfolge-Marke" "open-pep-core/$quelle/core/Fall.kt unjudged"
+datei modules/open-pep-core/$quelle/core/Fall.kt "\xef\xbb\xbfimport java.net.http.HttpClient"
+pruefe "Bytereihenfolge-Marke" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
 for zeile in 'dependencies.create(":open-pep-core")' 'dependencies.add("implementation", project(":open-pep-core"))' 'apply(from = "../mehr.gradle.kts")' \
 	'dependencies {\n    add("implementation", project(":open-pep-core"))\n}'; do
 	neu
@@ -293,24 +315,29 @@ for zeile in 'dependencies.create(":open-pep-core")' 'dependencies.add("implemen
 done
 
 neu
-datei open-pep-core/$quelle/core/build/Fall.java 'class Fall {}'
-pruefe "Java im Paket build" "open-pep-core/$quelle/core/build/Fall.java java-source"
+datei modules/open-pep-core/$quelle/core/build/Fall.java 'class Fall {}'
+pruefe "Java im Paket build" "modules/open-pep-core/$quelle/core/build/Fall.java java-source"
 neu
 datei adapters/driving/eins/src/main/java/Fall.kt 'package eins'
 pruefe "Kotlin unter src/main/java" "adapters/driving/eins/src/main/java/Fall.kt unjudged"
 neu
-datei open-pep-core/$quelle/core/Fall.kt "package $paket.core\n// \x00\nimport/* */java.net.http.HttpClient"
-pruefe "NUL-Zeichen" "open-pep-core/$quelle/core/Fall.kt unjudged"
+datei modules/open-pep-core/$quelle/core/Fall.kt "package $paket.core\n// \x00\nimport/* */java.net.http.HttpClient"
+pruefe "NUL-Zeichen" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
 neu
-sed -i '1i /* Versionen */' "$baum/open-pep-bom/build.gradle.kts"
+sed -i '1i /* Versionen */' "$baum/modules/open-pep-bom/build.gradle.kts"
 pruefe "BOM mit Kommentar"
 neu
 datei adapters/driving/eins/build/generated/Fall.java 'class Fall {}'
 datei adapters/driving/eins/build/generated/Fall.kt 'import io.github.pt9912.openiam.blf.api.AccessPort'
 pruefe "Build-Ausgabe eines Adapters"
 neu
-datei open-pep-core/src/main/java/Fall.java 'class Fall {}'
-pruefe "Java-Quelldatei" "open-pep-core/src/main/java/Fall.java java-source"
+datei modules/open-pep-core/build/generated/Fall.java 'class Fall {}'
+datei modules/open-pep-core/build/generated/Fall.kt 'import java.net.http.HttpClient'
+pruefe "Build-Ausgabe eines Moduls"
+import modules/open-pep-testkit testkit '' org.junit.jupiter.api.Test
+neu
+datei modules/open-pep-core/src/main/java/Fall.java 'class Fall {}'
+pruefe "Java-Quelldatei" "modules/open-pep-core/src/main/java/Fall.java java-source"
 
 wait
 fehler=0
