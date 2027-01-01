@@ -40,7 +40,10 @@ Testadaptern verweigert ohne gültige Entscheidung.
 
 **Ausdrücklich NICHT in diesem Slice:**
 
-- Tokenprüfung, lokale Entscheidungsregeln und vollständige Pflichtfälle — Inhalt von wave-002.
+- Tokenprüfung, lokale Entscheidungsregeln und vollständige Pflichtfälle — Inhalt von wave-002. Bis dahin verweigert der
+  öffentlich gelieferte Zugriffsport jeden Zugriff; einen Ersatz setzen allein die Tests in `open-pep-core` ein.
+- Öffentliche Routen, Zeitgrenze der Entscheidung und die Fähigkeiten eines Driving Adapters (LH-FA-01, LH-QA-03,
+  LH-RB-06) — sie ergänzen Modell und Port in wave-002; bis zum ersten Release gelten die Ports als nicht stabil.
 - Ports für BLF, Auflagen, Verwaltung und Nachweiszugang — sie entstehen mit der Welle, die sie nutzt.
 
 ## 2. Definition of Done
@@ -81,6 +84,7 @@ Aussagen-Berührung steht hier gar nicht.
 | `open-pep-api`, `open-pep-adapter-api` | update | Ports (LH-RB-06) |
 | `open-pep-core` | update | Ablauf bis zur Weiterleitung oder Verweigerung (LH-FA-07) |
 | Tests in `open-pep-core` | neu | Happy, Boundary und Negative des Durchlaufs (LH-FA-07) |
+| Tests in `open-pep-domain` | neu | ungültige Zustände und Bindung der Entscheidung (LH-FA-01, LH-FA-05) |
 
 ## 4. Trigger
 
@@ -142,6 +146,7 @@ nicht mehr.
 **Vorgelagert — Sub-Area-Wahl prüfen:** Es gilt der Default `*` für das gesamte Repo; noch trägt kein Modul eine
 eigene Konvention und Inventur-Linie.
 
-**Vorgelagert — offene Beobachtungen sichten:** keine Treffer, das Register ist leer.
+**Vorgelagert — offene Beobachtungen sichten:** `BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft`
+betrifft diesen Slice: Was ein Port oder Typ zusagt, belegt ein Test; was er nicht leistet, steht als Grenze im KDoc.
 
 **Modus-Begründungsblock:** alle berührten Sub-Areas GF.

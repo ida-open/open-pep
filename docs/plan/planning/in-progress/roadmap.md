@@ -27,7 +27,7 @@ und geschätzter Aufwand (S/M/L, kein Termin).
 
 | Welle | Trigger | Wichtigste Slices | Geschätzter Aufwand |
 |---|---|---|---|
-| wave-002-kern-tokenprofil | wave-001-baugrund geschlossen | Ressourcenbindung und Sicherheitskontext (LH-FA-01, LH-FA-03); Tokenprüfung mit externem Identity Provider (LH-FA-02, LH-RB-01); lokale Entscheidung (LH-FA-04, LH-FA-05); Durchsetzung, Gültigkeit und Fehlerverhalten (LH-FA-07, LH-FA-12, LH-FA-13); Mandantentrennung (LH-FA-17); Testkit mit simuliertem Ziel (LH-FA-19, LH-FA-24) | L |
+| wave-002-kern-tokenprofil | wave-001-baugrund geschlossen | Ressourcenbindung und Sicherheitskontext (LH-FA-01, LH-FA-03); Tokenprüfung mit externem Identity Provider (LH-FA-02, LH-RB-01); lokale Entscheidung (LH-FA-04, LH-FA-05); Durchsetzung, Gültigkeit und Fehlerverhalten (LH-FA-07, LH-FA-12, LH-FA-13); Zeitgrenze der Entscheidung (LH-QA-03); Fähigkeitsnachweis der Driving Adapter (LH-RB-06); Mandantentrennung (LH-FA-17); Testkit mit simuliertem Ziel (LH-FA-19, LH-FA-24) | L |
 | wave-003-http-proxy | wave-002-kern-tokenprofil geschlossen | HTTP-Adapter für HTTP/1.1 und HTTP/2 (LH-FA-20); Zielbindung und TLS (LH-FA-22); Schutz der Antworten (LH-FA-23); Grenzen (LH-QA-08); Referenzkomposition Proxy (LH-FA-16) | L |
 | wave-004-nachweis-und-betrieb | wave-002-kern-tokenprofil geschlossen | Nachweise, Prüfung und selbst verwaltete Ablage (LH-FA-15, LH-QA-04); Konfigurationsstände (LH-FA-14); Bereitschaft und Wiederanlauf (LH-FA-18); Verwaltungsschnittstellen (LH-FA-21); Beobachtbarkeit (LH-QA-07) | L |
 | wave-005-sidecar-und-einbettung | wave-003-http-proxy und wave-004-nachweis-und-betrieb geschlossen | Referenzkompositionen Sidecar und eingebettete Integration (LH-FA-16, LH-RB-03); Nichtumgehbarkeit (LH-FA-09); Weitergabe des Kontexts mit Prüfbibliothek (LH-FA-10); fachliche Autorisierung (LH-FA-11) | L |
@@ -102,3 +102,5 @@ Roadmap, jede Zeile voll heißt treibende.
 | Datum | Änderung | Grund |
 |---|---|---|
 | 2027-01-01 | wave-008-blf-profil auf die eingebettete Integration begrenzt, Sidecar und HTTP-Proxy nach wave-009-blf-fernzugriff verschoben | Die entfernte Verbindung entsteht in Open IAM erst nach `slice-539` und `slice-540`, ohne Termin |
+| 2027-01-01 | `slice-006` in wave-001-baugrund ergänzt | Der Auftraggeber möchte die Module unter `modules/`, bevor Adapter und Kompositionen dazukommen |
+| 2027-01-01 | wave-002-kern-tokenprofil um die Zeitgrenze der Entscheidung und den Fähigkeitsnachweis der Driving Adapter ergänzt | `slice-005` schließt beides aus; ohne Zeile blieben LH-QA-03 und LH-RB-06 dort ungeplant |
