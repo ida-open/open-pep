@@ -102,7 +102,7 @@ folgenden Schritte brauchen kein Docker.
 
 ```bash
 make dcheck-fetch    # holt das Prüfwerkzeug für die Dokumente, braucht einmalig Netz
-make build-fetch     # holt gepinntes JDK, Gradle und Bibliotheken, braucht einmalig Netz
+make build-fetch     # holt gepinntes JDK, Gradle, a-check und Bibliotheken, braucht einmalig Netz
 make hooks-install   # aktiviert den commit-msg-Hook
 make gates           # läuft ohne Netz
 ```

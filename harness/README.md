@@ -62,7 +62,9 @@ Diese Datei dupliziert sie nicht.
 |---|---|---|
 | `make docs-check` | Doku-Referenzen und Dokumentregeln nach `.d-check.yml`, einzeln aufrufbar | Tool-Pin (Digest) in `d-check.mk` |
 | `make test` | alle Module übersetzen und testen, mit gepinntem JDK und ohne Abruf aus dem Netz; Grenze in [`sensors/test.md`](sensors/test.md) | JDK-Pin in `tools/repo/tool-pins.txt`, Gradle-Pin im Wrapper, Prüfsummen in `gradle/verification-metadata.xml` |
-| `make gates` | alle Gates dieses Repos: Umgebung, Integrität der Baseline, Doku-Gate, Build und Tests; danach der Gate-Nachweis | — |
+| `make architecture-check` | Modulschnitt: erlaubte Abhängigkeiten, keine Zyklen, kein Protokoll, Produkt oder BLF im Hexagon; Grenze in [`sensors/architecture-check.md`](sensors/architecture-check.md) | a-check-Pin in `tools/repo/tool-pins.txt`, Regeln in `.a-check.yml` |
+| `make architecture-fixtures` | je Architekturregel ein Negativbeispiel, das rot sein muss | wie `make architecture-check` |
+| `make gates` | alle Gates dieses Repos: Umgebung, Integrität der Baseline, Doku-Gate, Architekturregeln, Build und Tests; danach der Gate-Nachweis | — |
 
 In `make gates` läuft die docker-lose Fassung `make docs-check-host`.
 
@@ -70,12 +72,12 @@ In `make gates` läuft die docker-lose Fassung `make docs-check-host`.
 
 | Target | Tut was | Bindung |
 |---|---|---|
-| `make build-fetch` | holt gepinntes JDK, Gradle und Bibliotheken nach `.harness/state/`; nötig vor dem ersten `make gates` und nach einer Pin-Änderung, braucht Netz | Pins wie `make test` |
+| `make build-fetch` | holt gepinntes JDK, Gradle, a-check und Bibliotheken nach `.harness/state/`; nötig vor dem ersten `make gates` und nach einer Pin-Änderung, braucht Netz | Pins wie `make test` |
 | `make build-checksums` | ergänzt Prüfsummen nach geänderten Abhängigkeiten, braucht Netz; den Diff prüft das Review | `gradle/verification-metadata.xml` |
 
 **Aktueller Lauf-Status:** lokal `make gates`; eine CI ist nicht eingerichtet.
 **Rote Gates:** keine; es gibt keinen Carveout.
-**Nicht behauptet:** weitere JDK- und Kotlin-Versionen, Architekturtest, Abdeckung und Lint; was geplant ist, steht in
+**Nicht behauptet:** weitere JDK- und Kotlin-Versionen, Abdeckung und Lint; was geplant ist, steht in
 der [Roadmap](../docs/plan/planning/in-progress/roadmap.md).
 
 **Targets der Werkzeug-Fragmente:** [`mk/ai-harness-init.md`](mk/ai-harness-init.md) — der Teil dieses Index, den

@@ -20,7 +20,8 @@ Bindung: [LH-RB-05](../../spec/lastenheft.md#lh-rb-05--plattform) und
 4. **Netz.** Gradle holt nichts nach; die Tests selbst sind nicht vom Netz getrennt.
 5. **Plattform.** Das gepinnte JDK gilt für Linux auf x86_64.
 6. **Modul ohne Testquellen.** Es wird übersetzt und ist grün; dass Tests fehlen, meldet der Lauf nicht.
-7. **Abdeckung, Lint und Architekturregeln** prüft der Lauf nicht.
+7. **Abdeckung und Lint** prüft der Lauf nicht; die Architekturregeln hält
+   [`make architecture-check`](architecture-check.md).
 
 ## Ausgänge von `tools/repo/gradle.sh`
 

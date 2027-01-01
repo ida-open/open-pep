@@ -1,5 +1,26 @@
-// Regeln fuer die Tests jedes Moduls; ein Modul setzt sie nicht selbst.
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+
+plugins {
+    alias(libs.plugins.kotlin.jvm) apply false
+}
+
+// Regeln fuer jedes Modul; ein Modul nennt nur seine Plugins und Abhaengigkeiten.
 subprojects {
+    group = "io.github.pt9912.openpep"
+    version = "0.1.0-SNAPSHOT"
+
+    plugins.withId("org.jetbrains.kotlin.jvm") {
+        configure<KotlinJvmProjectExtension> {
+            jvmToolchain(21)
+            explicitApi()
+        }
+        dependencies {
+            "testImplementation"(platform(libs.junit.bom))
+            "testImplementation"(libs.junit.jupiter)
+            "testRuntimeOnly"(libs.junit.platform.launcher)
+        }
+    }
+
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
         // Gradle haelt keinen Test-Task fuer aktuell: Jeder Gate-Lauf fuehrt die Tests aus.

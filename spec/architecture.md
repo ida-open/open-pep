@@ -100,6 +100,9 @@ umfasst sie mehrere, bleibt die Spalte leer und die Constraint gilt für alle.
 | `ARC-008` | Testkit | Vertragsfälle | Kern, Driving Ports, Driven Ports | Adapter, Komposition |
 | `ARC-021` | Kontextprüfung | Prüfung im Backend | Kern | alles andere |
 
+Die Tabelle gilt für ausgelieferten Code. Tests von Adaptern und Kompositionen dürfen zusätzlich das Testkit einbinden,
+um die Vertragsfälle nachzuweisen.
+
 Der Modulschnitt folgt den Nutzern: Ein Adapterprojekt braucht nur die Ports und das Testkit, eine Anwendung zusätzlich
 den Kern des Frameworks und die gewählten Adapter.
 

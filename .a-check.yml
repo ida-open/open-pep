@@ -1,0 +1,105 @@
+# .a-check.yml — die Regeln von make architecture-check (LH-RB-06, ADR-0001). Die erlaubten Kanten folgen der
+# Schichttabelle in spec/architecture.md §2; ein Diff an dieser Datei ist eine Aenderung der Architekturregel.
+# Verzeichnisse: ein Adapter liegt unter adapters/driving/<name> oder adapters/driven/<name>, eine Referenzkomposition
+# unter compositions/<name>. Die Adapter des BLF-Profils heissen adapters/driving/blf und adapters/driven/blf.
+# Kopplung: Ein neues Modul des Frameworks braucht seine Schicht, seine Kanten, seine Zeile unter shapes und seine Wurzel
+# unter resolution; jede Regel hat ihr Negativbeispiel in tools/repo/architecture-fixtures.sh.
+version: 1
+languages:
+  kotlin: ["**/*.kt"]
+# Tests duerfen mehr importieren als ihr Modul; ihre Abhaengigkeiten im Build prueft build_edges mit. Ausgenommen sind
+# nur die Testquellen und Build-Ausgaben an den festen Modulorten, kein Paket gleichen Namens.
+exclude:
+  - "build.gradle.kts"
+  - "open-pep-*/src/test/**"
+  - "adapters/*/*/src/test/**"
+  - "compositions/*/src/test/**"
+  - "open-pep-*/build/**"
+  - "adapters/*/*/build/**"
+  - "compositions/*/build/**"
+  - ".claude/**"
+  - ".harness/**"
+coverage: fail
+cycles: fail
+layers:
+  domain: {globs: ["open-pep-domain/**"], role: domain}
+  driving-ports: {globs: ["open-pep-api/**"], role: port, direction: inbound}
+  driven-ports: {globs: ["open-pep-adapter-api/**"], role: port, direction: outbound}
+  core: {globs: ["open-pep-core/**"], role: app}
+  testkit: {globs: ["open-pep-testkit/**"]}
+  context-verifier: {globs: ["open-pep-context-verifier/**"]}
+  bom: {globs: ["open-pep-bom/**"]}
+  driving: {globs: ["adapters/driving/**"], role: adapter, direction: driving}
+  driven: {globs: ["adapters/driven/**"], role: adapter, direction: driven}
+  composition: {globs: ["compositions/**"]}
+# Die Kanten zum Testkit gelten allein fuer Tests: Im ausgelieferten Code sperrt forbidden_constructs den Import, und
+# tools/repo/architecture.sh laesst in der Build-Datei nur testImplementation zu (Regel testkit-leak).
+edges:
+  - {from: driving-ports, to: domain}
+  - {from: driven-ports, to: domain}
+  - {from: core, to: domain}
+  - {from: core, to: driving-ports}
+  - {from: core, to: driven-ports}
+  - {from: testkit, to: domain}
+  - {from: testkit, to: driving-ports}
+  - {from: testkit, to: driven-ports}
+  - {from: context-verifier, to: domain}
+  - {from: driving, to: domain}
+  - {from: driving, to: driving-ports}
+  - {from: driven, to: domain}
+  - {from: driven, to: driven-ports}
+  - {from: driving, to: testkit}
+  - {from: driven, to: testkit}
+  - {from: composition, to: testkit}
+  - {from: composition, to: domain}
+  - {from: composition, to: driving-ports}
+  - {from: composition, to: driven-ports}
+  - {from: composition, to: core}
+  - {from: composition, to: context-verifier}
+  - {from: composition, to: bom}
+  - {from: composition, to: driving}
+  - {from: composition, to: driven}
+build_edges:
+  dialect: gradle-kotlin
+  files: ["**/build.gradle.kts"]
+# Die Spalte adapter unter tech vergleicht a-check als Teil des Pfads; Testkit und Kompositionen sperrt diese Liste fuer
+# den BLF unabhaengig vom Paketnamen.
+forbidden_constructs:
+  testkit: ["io.github.pt9912.openiam"]
+  driving: ["io.github.pt9912.openpep.testkit"]
+  driven: ["io.github.pt9912.openpep.testkit"]
+  composition: ["io.github.pt9912.openiam", "io.github.pt9912.openpep.testkit"]
+# Geschlossene Liste fremder Importe: Damit ist jedes Protokoll, jedes Produkt und der BLF in Kern, Ports,
+# Anwendungsschicht und Kontextpruefung ein Befund, ohne dass die Liste unter tech es kennt.
+allowed_imports:
+  domain: &standard ["java.math.", "java.time.", {pattern: 'java\.util\.[A-Z]\w*(\.\w+)*', match: regex}, "kotlin.math.", "kotlin.time."]
+  driving-ports: *standard
+  driven-ports: *standard
+  core: *standard
+  context-verifier: *standard
+# Ein ausgeschriebener Name ohne Import zaehlt, wenn er mit package_base beginnt oder unter tech faellt.
+qualified_names: [kotlin]
+tech:
+  - pattern: '^(java\.(io|net|nio|rmi|sql)|javax|jakarta|com|org|net|kotlinx|okhttp3|reactor|io\.(grpc|helidon|ktor|lettuce|micrometer|micronaut|nats|netty|opentelemetry|quarkus|smallrye|undertow|vertx))\.'
+    match: regex
+    adapter: ["adapters/", "compositions/", "open-pep-testkit/"]
+  - {pattern: "io.github.pt9912.openiam", adapter: ["adapters/driving/blf", "adapters/driven/blf"]}
+# Die Build-Datei eines Framework-Moduls traegt nur, was hier steht; so ist auch ein Alias des Versionskatalogs, den
+# build_edges nicht aufloest, ein Befund.
+shapes:
+  - {files: ["open-pep-domain/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-library`; alias(libs.plugins.kotlin.jvm) }']}
+  - {files: ["open-pep-api/build.gradle.kts", "open-pep-adapter-api/build.gradle.kts", "open-pep-context-verifier/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-library`; alias(libs.plugins.kotlin.jvm) }', 'dependencies { api(project(":open-pep-domain")) }']}
+  - {files: ["open-pep-core/build.gradle.kts", "open-pep-testkit/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-library`; alias(libs.plugins.kotlin.jvm) }', 'dependencies { api(project(":open-pep-domain")); api(project(":open-pep-api")); api(project(":open-pep-adapter-api")) }']}
+  - {files: ["open-pep-bom/build.gradle.kts"], dialect: kotlin, mode: allow-statements, allow: ['plugins { `java-platform` }', {pattern: 'dependencies\{constraints\{(api\(project\(":open-pep-[a-z-]+"\)\);?)+\}\}', match: regex}]}
+resolution:
+  kotlin:
+    mode: fixed-root
+    package_base: "io.github.pt9912.openpep"
+    target_by_file: true
+    roots:
+      - open-pep-domain/src/main/kotlin/io/github/pt9912/openpep
+      - open-pep-api/src/main/kotlin/io/github/pt9912/openpep
+      - open-pep-adapter-api/src/main/kotlin/io/github/pt9912/openpep
+      - open-pep-core/src/main/kotlin/io/github/pt9912/openpep
+      - open-pep-testkit/src/main/kotlin/io/github/pt9912/openpep
+      - open-pep-context-verifier/src/main/kotlin/io/github/pt9912/openpep

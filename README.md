@@ -101,7 +101,7 @@ below do not need Docker.
 
 ```bash
 make dcheck-fetch    # fetches the documentation checker, needs network once
-make build-fetch     # fetches the pinned JDK, Gradle and libraries, needs network once
+make build-fetch     # fetches the pinned JDK, Gradle, a-check and libraries, needs network once
 make hooks-install   # activates the commit-msg hook
 make gates           # runs without network
 ```

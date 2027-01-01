@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# a-check version — meldet die Version des gepinnten a-check in der Form, die `make environment-check` liest.
+# Kopplung: repo.mk stellt dieses Verzeichnis allein fuer environment-check in den PATH.
+exec bash "${BASH_SOURCE[0]%/*}/../architecture.sh" version

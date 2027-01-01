@@ -138,6 +138,9 @@ nicht mehr.
 **Vorgelagert — Sub-Area-Wahl prüfen:** Es gilt der Default `*` für das gesamte Repo; noch trägt kein Modul eine
 eigene Konvention und Inventur-Linie.
 
-**Vorgelagert — offene Beobachtungen sichten:** keine Treffer, das Register ist leer.
+**Vorgelagert — offene Beobachtungen sichten:** `BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft` ist einschlägig: Jede
+Regel hat mindestens ein Negativbeispiel, und vor der Abnahme wurden die Regeln einzeln abgeschwächt, um Lücken der
+Beispiele zu finden. Diese Gegenprobe ist einmalig und kein Gate.
+`BEO-ALL/inventar-zeilen-gehen-beim-bootstrap-verloren` gilt auch für die Zeile von a-check.
 
 **Modus-Begründungsblock:** alle berührten Sub-Areas GF.
