@@ -51,6 +51,7 @@ und Nutzer können eigene ergänzen, ohne das Framework zu ändern. Das Projekt 
 - drei Referenzkompositionen: Sidecar, eigenständiger HTTP-Proxy und eingebettete Integration
 - ein Testkit mit Vertragsfällen für Adapter und Kompositionen
 - eine Bibliothek, mit der die geschützte Anwendung den weitergegebenen Sicherheitskontext prüft
+- eine einfache Ablage für Nachweise mit Aufbewahrungsfristen und Leseprotokoll
 
 Adaptercode läuft im selben Prozess und muss vertrauenswürdig sein. Wer eine eigene Komposition bildet, verantwortet die
 Auswahl und den Nachweis, dass sie die Vertragsfälle erfüllt.

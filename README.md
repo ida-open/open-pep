@@ -51,6 +51,7 @@ can add their own without changing the framework. The project itself is meant to
 - three reference compositions: sidecar, standalone HTTP proxy and embedded integration
 - a test kit with contract tests for adapters and compositions
 - a library with which the protected application checks the security context passed on to it
+- a simple store for evidence with retention periods and a log of read access
 
 Adapter code runs in the same process and must be trusted. Whoever builds their own composition is responsible for the
 selection and for proving that it meets the contract tests.

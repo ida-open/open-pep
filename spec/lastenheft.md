@@ -37,10 +37,11 @@ Das Projekt liefert Adapter für HTTP, einen Filter für die eingebettete Integr
 für eine externe Entscheidungsinstanz sowie die übrigen Adapter, die seine Referenzkompositionen brauchen, etwa für
 Schlüsselquelle und Konfiguration. Zum Lieferumfang gehören auch das Testkit, eine Prüfbibliothek, mit der ein Backend
 den weitergegebenen Sicherheitskontext prüft, und eine einfache selbst verwaltete Nachweisablage, die jede
-Referenzkomposition verwenden kann und an der Aufbewahrung, Löschung und Leseprotokoll abgenommen werden. Der Adapter
-für den BLF ist Bestandteil des BLF-Profils und wird mit dessen Abnahme geschuldet. Produktspezifische Adapter können in
-unabhängigen Repositories entstehen; die Veröffentlichung des Frameworks setzt keinen von ihnen voraus. Unterstützte
-Produktversionen und reale Integrationsnachweise liegen beim jeweiligen Adapterprojekt.
+Referenzkomposition verwenden kann und an der Aufbewahrung, Löschung und Leseprotokoll abgenommen werden. Eine eigene
+Ablage für Betriebslogs gehört nicht dazu. Der Adapter für den BLF ist Bestandteil des BLF-Profils und wird mit dessen
+Abnahme geschuldet. Produktspezifische Adapter können in unabhängigen Repositories entstehen; die Veröffentlichung des
+Frameworks setzt keinen von ihnen voraus. Unterstützte Produktversionen und reale Integrationsnachweise liegen beim
+jeweiligen Adapterprojekt.
 
 Open PEP kennt drei Schutzprofile: das Tokenprofil, das Profil mit externer Entscheidung und das BLF-Profil. Das
 Tokenprofil ist Pflichtprofil.
@@ -496,12 +497,12 @@ betrieben werden.
 **Beschreibung:** Open PEP muss Schutzkonfigurationen versioniert, autorisiert und nachvollziehbar übernehmen. Ungültige
 Änderungen dürfen den wirksamen Schutz nicht abschwächen; neue Instanzen ohne gültige Konfiguration dürfen keinen
 geschützten Verkehr freigeben. Aktivierung, Rollback und Replikatwechsel müssen die wirksamen Sicherheitsgrenzen
-erhalten. Nicht abgestimmte Instanzen dürfen betroffene Zugriffe nicht freigeben. Änderungen des Schutzumfangs bedürfen
-ausdrücklicher Autorisierung. Der Zeitpunkt, ab dem eine Verengung verbindlich wirksam sein muss, ist vor Aktivierung
-festzulegen. Er liegt frühestens dort, wo alle Replikate den neuen Stand bestätigt haben oder das Höchstalter ihres
-Stands ohne Kontakt zur Konfigurationsquelle aus LH-QA-03 abgelaufen ist. Sobald die Änderung verbindlich wirksam ist,
-müssen nicht erreichbare oder veraltete Replikate bis zur sicheren Abstimmung von betroffenen Zugriffen ausgeschlossen
-sein. Rollback darf keine inzwischen verbindlich entzogene Freigabe wiederherstellen.
+erhalten. Änderungen des Schutzumfangs bedürfen ausdrücklicher Autorisierung. Der Zeitpunkt, ab dem eine Verengung
+verbindlich wirksam sein muss, ist vor Aktivierung festzulegen. Er liegt frühestens dort, wo alle Replikate den neuen
+Stand bestätigt haben oder das Höchstalter ihres Stands ohne Kontakt zur Konfigurationsquelle aus LH-QA-03 abgelaufen
+ist. Sobald die Änderung verbindlich wirksam ist, müssen nicht erreichbare oder veraltete Replikate bis zur sicheren
+Abstimmung von betroffenen Zugriffen ausgeschlossen sein. Rollback darf keine inzwischen verbindlich entzogene Freigabe
+wiederherstellen.
 
 **Akzeptanzkriterien:**
 
@@ -534,11 +535,14 @@ zwischen Weiterleitung und Ergebnis erzeugt einen unklaren Ausgang, der nach Wie
 Auditdaten dürfen keine Autorisierungsgeheimnisse enthalten; Aufbewahrung und Löschung richten sich nach LH-QA-04.
 
 In einer selbst verwalteten Ablage hinterlässt eine Löschung nach Fristablauf einen Vermerk ohne Personenbezug, der
-selbst gegen unbemerkte Veränderung geschützt ist. Er nennt Umfang und Entstehungszeitraum der gelöschten Einträge, die
-angewandte Frist und den Löschzeitpunkt. Gültig ist er nur, wenn diese Frist für den ganzen Zeitraum abgelaufen war und
-die Mindestfrist aus LH-QA-04 einhält. Die Prüfung unterscheidet damit fristgerecht gelöschte von unzulässig entfernten
-Einträgen. In anderen Ablagen meldet sie jeden fehlenden Eintrag und weist aus, dass sie die Ursache dort nicht
-unterscheiden kann.
+selbst gegen unbemerkte Veränderung geschützt ist. Er nennt Umfang und Entstehungszeitraum der gelöschten Einträge,
+deren Mandanten, soweit vorhanden, die angewandte Frist und den Löschzeitpunkt. Gültig ist er nur, wenn für jeden
+gelöschten Eintrag die Frist abgelaufen war, die bei seiner Entstehung galt, diese mindestens die Mindestfrist aus
+LH-QA-04 betrug und keine Ausnahme von der Löschung bestand. Maßgebliche Frist und Ausnahmen entnimmt die Prüfung nicht
+dem Vermerk, sondern einem eigenen Verlauf. Open PEP führt ihn ohne Personenbezug, schützt ihn ebenso gegen unbemerkte
+Veränderung und bewahrt ihn auf, solange Einträge oder Vermerke bestehen, die er betrifft. Die Prüfung unterscheidet
+damit fristgerecht gelöschte von unzulässig entfernten Einträgen. In anderen Ablagen meldet sie jeden fehlenden Eintrag
+und weist aus, dass sie die Ursache dort nicht unterscheiden kann.
 
 In einer selbst verwalteten Ablage dürfen nur dafür berechtigte Rollen Nachweise lesen; jeder Lesezugriff über Open PEP
 wird mit Principal, Zeitpunkt und Umfang protokolliert. Dieses Protokoll unterliegt derselben Frist wie die Nachweise.
@@ -571,8 +575,13 @@ neuer Bericht erfordert eine dem aktuellen Stand zuordenbare Beobachtung.
   fehlenden Einträge und weist die Ursache als nicht unterscheidbar aus.
 - **Negative:** Gegeben: eine Nachweisablage. Wenn: ein Eintrag geändert, umgeordnet oder ohne gültigen Löschvermerk
   entfernt wurde. Dann: die bereitgestellte Prüfung meldet die betroffene Stelle.
-- **Negative:** Gegeben: ein Löschvermerk, dessen Frist noch nicht abgelaufen war oder die Mindestfrist unterschreitet.
-  Wenn: die Prüfung läuft. Dann: sie meldet die Löschung als unzulässig.
+- **Negative:** Gegeben: Nachweise, die unter einer Frist von 180 Tagen entstanden sind, und eine danach auf 30 Tage
+  verkürzte Frist. Wenn: sie nach 40 Tagen mit einem Vermerk über 30 Tage gelöscht werden und die Prüfung läuft. Dann:
+  sie meldet die Löschung als unzulässig.
+- **Negative:** Gegeben: ein Verlauf, der eine Frist unter der Mindestfrist ausweist. Wenn: danach gelöscht wird und die
+  Prüfung läuft. Dann: sie meldet die Löschung als unzulässig.
+- **Negative:** Gegeben: ein Nachweis mit bestehender Ausnahme von der Löschung. Wenn: er nach Fristablauf mit einem
+  Vermerk gelöscht wird und die Prüfung läuft. Dann: sie meldet die Löschung als unzulässig.
 - **Negative:** Gegeben: ein Principal ohne Leserecht für Nachweise. Wenn: er Nachweise abruft. Dann: der Abruf wird
   verweigert und protokolliert.
 - **Negative:** Gegeben: ein veralteter Bericht oder fehlender erforderlicher Nachweis. Wenn: eine Freigabe darauf
@@ -927,7 +936,9 @@ mit nachgewiesener Beendigungsfähigkeit; ohne sie gilt LH-FA-12.
   Netzadressen; Prüfung von Aufbewahrung und Löschung mit vorgestellter Zeit für die Standardwerte, für eine kürzere
   Frist, für zwei Mandanten mit verschiedenen Fristen, für Einträge ohne Mandantenbezug und für eine befristete
   Ausnahme. Eine Frist unter 30 Tagen und eine über 180 Tagen ohne dokumentierten Zweck werden für
-  Durchsetzungsnachweise abgelehnt; nach einer Verkürzung behalten vorhandene Nachweise ihre bisherige Frist.
+  Durchsetzungsnachweise abgelehnt; nach einer Verkürzung wie nach einer Verlängerung behalten vorhandene Nachweise ihre
+  bisherige Frist. Die Löschung von Betriebslogs wird an Kompositionen geprüft, die sie selbst verwalten; die
+  Referenzkompositionen müssen das nicht.
 
 ### LH-QA-05 — Austauschbarkeit
 

@@ -9,14 +9,16 @@
 **Bezug:** [`LH-RB-06`](../../../spec/lastenheft.md#lh-rb-06--hexagonale-architektur),
 [`LH-FA-05`](../../../spec/lastenheft.md#lh-fa-05--austauschbare-entscheidungsinstanzen),
 [`LH-FA-10`](../../../spec/lastenheft.md#lh-fa-10--weitergabe-des-sicherheitskontexts),
+[`LH-FA-15`](../../../spec/lastenheft.md#lh-fa-15--audit-und-durchsetzungsnachweis),
 [`LH-FA-16`](../../../spec/lastenheft.md#lh-fa-16--deployment-und-komposition),
 [`LH-FA-19`](../../../spec/lastenheft.md#lh-fa-19--protokoll--und-adapterkonformität),
 [`LH-FA-20`](../../../spec/lastenheft.md#lh-fa-20--http-protokollsicherheit),
+[`LH-QA-04`](../../../spec/lastenheft.md#lh-qa-04--datenschutz),
 [`LH-QA-05`](../../../spec/lastenheft.md#lh-qa-05--austauschbarkeit)
 
 **Schärft:** [`ARC-001` bis `ARC-008` und `ARC-021`](../../../spec/architecture.md#1-komponenten-übersicht),
 [`architecture.md` §2](../../../spec/architecture.md#2-schichten-und-constraints),
-[`ARC-009` bis `ARC-020` und `ARC-022` bis `ARC-024`](../../../spec/architecture.md#3-externe-abhängigkeiten)
+[`ARC-009` bis `ARC-020` und `ARC-022` bis `ARC-026`](../../../spec/architecture.md#3-externe-abhängigkeiten)
 
 **Regeln:** Baseline-Regelwerk `modul-04-adrs.md`
 §Ziel-Form: ADR (MADR).

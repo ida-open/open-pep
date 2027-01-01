@@ -124,7 +124,8 @@ den Kern des Frameworks und die gewählten Adapter.
 - Adaptercode ist vertrauenswürdiger Bestandteil der Komposition und wird nicht isoliert. Das Hexagon schützt vor einer
   vergessenen Prüfung, nicht vor bösartigem Code im selben Prozess.
 - Kern, Ports und Anwendungsschicht hängen nicht vom BLF ab; seine Schnittstellen kennen nur die Adapter des
-  BLF-Profils.
+  BLF-Profils. Diese verwenden vom BLF allein die veröffentlichten Schnittstellen in `blf-api`. Dessen Umsetzungen,
+  darunter `blf-policy` und `blf-decision`, sind in jedem Modul von Open PEP ausgeschlossen; sie laufen beim BLF.
 - Fehlt einer Komposition der Adapter für einen Port, den ein Schutzprofil braucht, ist dieses Profil nicht bereit.
 
 ## 3. Externe Abhängigkeiten
@@ -141,7 +142,7 @@ System (Baseline-Regelwerk `grundlagen-source-precedence.md` §ID-Schema als Kla
 | `ARC-010` | Mitteilung | BLF | Invalidierung, Beendigung und Bestandsanfrage annehmen (LH-FA-12, LH-FA-18) | nur im BLF-Profil |
 | `ARC-011` | Verwaltung | Betreiber | Schutzkonfiguration übernehmen und zurücknehmen, gemeldete Umgehungswege annehmen (LH-FA-09, LH-FA-14, LH-FA-21) | je Komposition |
 | `ARC-012` | Betriebszustand | Plattform, Betreiber | Schutzbereitschaft je Profil und Diagnose (LH-FA-18, LH-FA-21) | je Komposition |
-| `ARC-023` | Entzugssignal | externe Entscheidungsinstanz | Entzug annehmen (LH-FA-12) | optional; nur im Profil mit externer Entscheidung |
+| `ARC-023` | Entzugssignal | externe Entscheidungsinstanz, übrige Replikate | Entzug annehmen, auch von einem anderen Replikat verteilt (LH-FA-12) | optional; nur im Profil mit externer Entscheidung |
 | `ARC-024` | Nachweiszugang | Prüfer, Betreiber | Nachweise berechtigt und protokolliert lesen, auf Veränderung prüfen, befristet von der Löschung ausnehmen (LH-FA-15, LH-QA-04) | je Komposition |
 
 **Driven Ports** — Open PEP ruft nach außen:
@@ -153,10 +154,17 @@ System (Baseline-Regelwerk `grundlagen-source-precedence.md` §ID-Schema als Kla
 | `ARC-015` | Zugriffslebenszyklus | BLF | Eröffnung, Stand und Berichte (LH-FA-06, LH-FA-07, LH-FA-15) | nur im BLF-Profil |
 | `ARC-016` | Ziel | geschützte Anwendung | freigegebenen Zugriff weiterleiten und beenden (LH-FA-07, LH-FA-10, LH-FA-22) | HTTP-Client oder Fortsetzung in der Anwendung |
 | `ARC-017` | Auflage | ausführendes System einer Auflage | Auflage ausführen, Fähigkeit und Ergebnis nachweisen (LH-FA-08) | je Auflagentyp |
-| `ARC-018` | Nachweis | Nachweisablage | Beginn, Ergebnis und Lücken dauerhaft festhalten; in der selbst verwalteten Ablage auch lesen und fristgerecht löschen (LH-FA-15, LH-QA-04) | selbst verwaltete oder jede andere dauerhafte Ablage |
+| `ARC-018` | Nachweis | Nachweisablage | Beginn, Ergebnis und Lücken dauerhaft festhalten und zur Prüfung und nach Wiederanlauf lesen; in der selbst verwalteten Ablage auch fristgerecht löschen (LH-FA-15, LH-QA-04) | selbst verwaltete oder jede andere dauerhafte Ablage |
 | `ARC-019` | Konfiguration und Geheimnisse | Konfigurations- und Secret-Quelle | freigegebene Stände und Schlüsselmaterial lesen (LH-FA-14, LH-FA-16) | Datei oder Dienst der Plattform |
 | `ARC-020` | Zeit | Zeitquelle des Hosts | Gültigkeit und Fristen bestimmen (LH-FA-12) | im Testkit steuerbar |
 | `ARC-022` | Aufrufwegprüfung | Prüfstelle außerhalb des erlaubten Aufrufwegs | dokumentierte Aufrufwege wiederkehrend prüfen (LH-FA-09) | je Plattform |
+| `ARC-025` | Signalverteilung | übrige Replikate | Entzugssignale an alle Replikate verteilen und deren Erreichbarkeit prüfen (LH-FA-12) | je Plattform; nur mit angebundenen Entzugssignalen |
+
+**Schnittstelle der Kontextprüfung** — die Prüfbibliothek (`ARC-021`) ruft sie im Backend auf, nicht das Hexagon:
+
+| ID | Schnittstelle | System | Rolle | Substituierbarkeit |
+|---|---|---|---|---|
+| `ARC-026` | Verwendete Kontexte | Speicher des Backends | Kennungen angenommener Kontexte unteilbar prüfen und merken (LH-FA-10) | im Prozess bei einer Instanz, gemeinsam bei mehreren |
 
 ## 4. Sequenz-Diagramme
 
@@ -226,6 +234,7 @@ Bleibt der Wirkungsnachweis aus, berichtet Open PEP keine verifizierte Beendigun
 | Ziel antwortet nicht | `ARC-002`: Ausgang unklar, keine ungesicherte Wiederholung | unklarer Ausgang |
 | Aufrufweg offen oder Prüfergebnis bleibt aus | `ARC-002`: betroffene Freigaben sperren | Umgehungsweg oder fehlendes Prüfergebnis |
 | Konfigurationsquelle länger als zulässig nicht erreichbar | `ARC-002`: verweigern | Alter des Stands |
+| Replikat von der Signalverteilung getrennt | `ARC-002`: im Profil mit externer Entscheidung nichts neu freigeben, laufende Zugriffe beenden | getrenntes Replikat, offene Exposition |
 | Schutzkonfiguration fehlt oder ist ungültig | `ARC-002`: Profil nicht bereit | Bereitschaftsmeldung je Profil |
 
 ## 6. Vertrauensgrenzen und Datenflüsse
@@ -252,8 +261,10 @@ Ausgang; `modul-03-spec.md` §Ziel-Form: Architektur-Sicht).
 | `ARC-018` | Nachweisablage | Driven Adapter | Kennungen, Zustände, Prüfwerte |
 | `ARC-019` | Konfigurations- und Secret-Quelle | Driven Adapter | Konfigurationsstand, Schlüsselmaterial |
 | `ARC-022` | Prüfstelle | Driven Adapter | Ergebnis je Aufrufweg |
-| `ARC-023` | Entscheidungsinstanz | Driving Adapter | Entzugssignal |
+| `ARC-023` | Entscheidungsinstanz, übrige Replikate | Driving Adapter | Entzugssignal |
 | `ARC-024` | Prüfer, Betreiber | Driving Adapter | Abruf, Nachweise, Prüfergebnis, Ausnahme von der Löschung |
+| `ARC-025` | übrige Replikate | Driven Adapter | Entzugssignal, Bestätigung, Erreichbarkeit |
+| `ARC-026` | Speicher des Backends | Kontextprüfung | Kennung und Gültigkeitsende verwendeter Kontexte |
 
 Bei der eingebetteten Integration liegen `ARC-009` und `ARC-016` im selben Prozess wie die geschützte Anwendung; die
 Anwendung gehört dort zum Vertrauensbereich.

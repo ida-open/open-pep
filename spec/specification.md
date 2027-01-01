@@ -28,7 +28,8 @@ Verfeinert [LH-FA-02](lastenheft.md#lh-fa-02--providerneutrale-authentisierung).
 
 1. Der Algorithmus aus dem Token wird gegen die Liste in `SPEC-024` geprüft, bevor ein Schlüssel gewählt wird.
 2. Aussteller und Schlüsselkennung aus dem Token dienen vor der Signaturprüfung nur dazu, einen freigegebenen Aussteller
-   und dessen Schlüssel auszuwählen. Ein nicht freigegebener Aussteller löst keinen Abruf aus.
+   und dessen Schlüssel auszuwählen. Ein nicht freigegebener Aussteller löst keinen Abruf aus. Ist die Liste der
+   Algorithmen für den gewählten Aussteller eingeschränkt, wird der Algorithmus auch dagegen geprüft.
 3. Der Schlüssel stammt aus der Schlüsselquelle dieses Ausstellers und passt zum Algorithmus. Schlüssel oder
    Schlüsseladressen aus dem Token werden nicht verwendet.
 4. Die Signatur wird über den empfangenen Inhalt geprüft. Erst danach gilt der Aussteller als bestätigt, und die übrigen
@@ -189,9 +190,14 @@ Für Entzugssignale gilt:
 3. Ein Replikat merkt sich jedes Signal, auch zu einer unbekannten `requestId`, für die Höchstdauer der Gültigkeit einer
    externen Entscheidung aus LH-QA-03. Trifft die Antwort erst nach dem Signal ein, wird der Zugriff verweigert.
 4. Open PEP bestätigt ein Signal erst, wenn alle erreichbaren Replikate es übernommen haben. Ohne Bestätigung wiederholt
-   die Entscheidungsinstanz es. Ein Replikat, das keine Signale empfangen kann, gibt in diesem Profil nichts neu frei.
-5. Ist der Speicher für Signale voll, gibt das Replikat in diesem Profil nichts neu frei.
-6. Ohne nachgewiesene Verteilung nach Nr. 2 gelten Entzugssignale als nicht angebunden. Bleibt ein Signal aus, endet der
+   die Entscheidungsinstanz es. Nicht erreichte Replikate weist Open PEP als offene Exposition aus, bis sie das Signal
+   übernommen haben oder ihre Zugriffe nachweislich beendet sind.
+5. Jedes Replikat prüft fortlaufend, ob es Signale empfangen kann; die Bestätigung sagt auch, dass es alle bis dahin
+   eingegangenen Signale übernommen hat. Ohne diese Bestätigung gibt es in diesem Profil nichts neu frei und löst die
+   Beendigung seiner laufenden Zugriffe aus, spätestens wenn die letzte Bestätigung so lange zurückliegt wie die Frist
+   für Entzugssignale aus LH-QA-03. Neu frei gibt es erst wieder, wenn es die versäumten Signale übernommen hat.
+6. Ist der Speicher für Signale voll, gibt das Replikat in diesem Profil nichts neu frei.
+7. Ohne nachgewiesene Verteilung nach Nr. 2 gelten Entzugssignale als nicht angebunden. Bleibt ein Signal aus, endet der
    Zugriff mit dem Ende der Gültigkeit.
 
 ## 3. Defaults und Konstanten
@@ -292,3 +298,4 @@ schärft, deklariert die ADR aufwärts in ihrem `Schärft:`-Feld
 |---|---|
 | 2026-12-31 | Initiale Fassung mit den Festlegungen zum BLF-Profil, zu den Grenzen je Instanz und zum Umgebungs-Check |
 | 2027-01-01 | Festlegungen zur Token-Signatur, zur einmaligen Verwendung des Sicherheitskontexts, zur externen Entscheidungsinstanz mit Entzugssignalen und zum zwischengespeicherten Body; Meldung des ordentlichen Endes an den BLF |
+| 2027-01-01 | Algorithmen je Aussteller geprüft; getrennte Replikate beenden laufende Zugriffe mit externer Entscheidung |
