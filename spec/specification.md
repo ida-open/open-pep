@@ -60,13 +60,14 @@ trägt genau eine `accessId`.
    nicht als vorgezogene oder wiederholte Prüfung; nach unklarem Ausgang klärt `status` den Stand.
 3. Bei `ALLOWED` gelten die gelieferten Werte `sequence` und `validUntil`; vor der Weiterleitung `validUntil` erneut
    prüfen.
-4. Bei `REFUSED`, unklarem Ausgang oder Nichterreichbarkeit nicht weiterleiten.
+4. Bei `REFUSED`, einer Ausnahme, unklarem Ausgang oder Nichterreichbarkeit nicht weiterleiten.
 5. Nach dem ordentlichen Ende einen Bericht der Art `CLOSED` über `report` senden, auch wenn der Zugriff nach `open`
-   nicht weitergeleitet wurde.
+   nicht weitergeleitet wurde. Wird der Bericht abgewiesen, gilt LH-FA-15.a.
 
-**Fehlermodi:** Eine committete Invalidierung ohne zugestellte Mitteilung ergibt `REFUSED` mit `DECISION_INVALIDATED`;
-eine abweichende Bindung ergibt `DECISION_BINDING_MISMATCH`. Ergebnisse von `simulate` haben keine `decisionId` und sind
-nie ausführbar.
+**Fehlermodi:** Eine invalidierte, abgelaufene oder noch an Vorbedingungen gebundene Entscheidung ergibt bei `open`
+`REFUSED` mit dem Code nach §4, eine Invalidierung auch ohne zugestellte Mitteilung. Eine abweichende Bindung ergibt die
+Ausnahme `DECISION_BINDING_MISMATCH`. Jede Ausnahme wirkt wie eine Verweigerung, auch eine unbekannte.
+Ergebnisse von `simulate` haben keine `decisionId` und sind nie ausführbar.
 
 ### LH-FA-08.a — Auflagen nach Phase
 
@@ -106,17 +107,31 @@ Verfeinert [LH-FA-12](lastenheft.md#lh-fa-12--gültigkeit-entzug-und-neubewertun
 2. `TERMINATE` beendet, `RESTRICT` schränkt ein, je nach nachgewiesener Fähigkeit. `DURABLE` übernimmt der
    `RevocationHandler` des BLF.
 3. Mit Erreichen von `validUntil` endet die vom PEP kontrollierte Nutzung auch ohne Mitteilung.
-4. `TERMINATION_CONFIRMED` meldet die Bestätigung, `TERMINATION_VERIFIED` die nachgewiesene Wirkung. Bleibt die
-   Verifikation bis zur vertraglichen Frist aus, gilt `EFFECT_UNKNOWN`; nach `TERMINATED_VERIFIED` führt allein die
-   Verifikation.
+4. `TERMINATION_CONFIRMED` meldet die Bestätigung. `TERMINATION_VERIFIED` meldet, dass die Nutzung über Open PEP
+   nachweislich beendet ist, auch über Replikate und Zwischenstationen; der Bericht verweist immer auf den Nachweis.
+   Bleibt die Verifikation bis zur vertraglichen Frist aus, gilt `EFFECT_UNKNOWN`; nach `TERMINATED_VERIFIED` führt
+   allein die Verifikation.
+5. Zu jeder verifizierten Beendigung meldet Open PEP getrennt, ob beim Ziel noch ein ausgelöster Vorgang laufen kann.
+   Keine verbleibende Exposition meldet es nur, wenn das Ende aller Vorgänge belegt ist; ist das unbekannt, meldet es
+   sie als möglich. Liegt der Beleg später vor, folgt ein weiterer Bericht, der die Exposition schließt.
 
 ### LH-FA-15.a — Durchsetzungsberichte
 
 Verfeinert [LH-FA-15](lastenheft.md#lh-fa-15--audit-und-durchsetzungsnachweis).
 
 Jeder Bericht über `EnforcementPort.report` trägt `accessId`, `decisionId`, `bindingDigest`, `basedOnSequence` und
-`observedAt`. Bei `ENFORCEMENT_REPORT_STALE` liest der PEP den Stand über `status`. Ein neuer Bericht braucht eine neue
-Beobachtung; das Ersetzen von `basedOnSequence` im alten Bericht genügt nicht.
+`observedAt`. Die Antwort ist `ACCEPTED` oder `REFUSED`, je mit dem aktuellen Stand des Zugriffs; maßgeblich ist dieser
+Stand, nicht die Annahme. Bei `ENFORCEMENT_REPORT_STALE` braucht ein neuer Bericht eine neue Beobachtung; das Ersetzen
+von `basedOnSequence` im alten Bericht genügt nicht.
+
+**Abgewiesener Bericht `CLOSED`:** Die Abweisung öffnet die Nutzung nicht wieder und gilt nie als gemeldetes Ende.
+
+| Antwort | Reaktion von Open PEP |
+|---|---|
+| `ENFORCEMENT_REPORT_STALE` | gelieferten Stand übernehmen, Ende der Nutzung erneut feststellen und neu berichten: `CLOSED`, solange der Stand es zulässt, sonst wie in der nächsten Zeile |
+| `DECISION_EXPIRED`, `DECISION_INVALIDATED` | `CLOSED` nicht wiederholen, sondern mit dem Nachweis des Endes sofort `TERMINATION_VERIFIED` berichten; den Nachweis aufbewahren, bis der gelieferte Stand `TERMINATED_VERIFIED` ist, und nach einer Anforderung der Beendigung sonst erneut berichten; ohne Nachweis bleibt der Zugriff als offene Exposition ausgewiesen |
+| Ausnahme `DECISION_BINDING_MISMATCH` oder `ENFORCEMENT_POINT_UNKNOWN` | nicht unverändert wiederholen; als Nachweislücke ausweisen |
+| keine Antwort | Stand über `status` lesen; steht der Zugriff nicht in `CLOSED`, nach diesem Stand neu berichten |
 
 ### LH-FA-18.a — Bestandsabgleich und Epoche
 
@@ -135,8 +150,8 @@ Verfeinert [LH-FA-19](lastenheft.md#lh-fa-19--protokoll--und-adapterkonformität
 |---|---|---|
 | Eröffnung | `PEP-CT-01` | ohne erfolgreiches `open` kein Zugriff |
 | Reihenfolge der Mitteilungen | `PEP-CT-02` | Zugriff beendet; ältere `sequence` ohne Wirkung |
-| Veralteter Bericht | `PEP-CT-03` | `ENFORCEMENT_REPORT_STALE`, Zustand unverändert |
-| Bindung | `PEP-CT-04` | `DECISION_BINDING_MISMATCH`, keine Weiterleitung |
+| Veralteter Bericht | `PEP-CT-03` | `REFUSED` mit `ENFORCEMENT_REPORT_STALE`, Zustand unverändert |
+| Bindung | `PEP-CT-04` | Ausnahme `DECISION_BINDING_MISMATCH`, keine Weiterleitung |
 | Wirkungsnachweis | `PEP-CT-05` | nach Frist `EFFECT_UNKNOWN`; mit Verifikation `TERMINATED_VERIFIED` |
 | Fähigkeiten | `PEP-CT-06` | `OBLIGATION_UNSUPPORTED`, keine Freigabe |
 | Nicht zugestellte Invalidierung | `PEP-CT-07` | `REFUSED` mit `DECISION_INVALIDATED` |
@@ -244,19 +259,22 @@ Die Codes vergibt der BLF; festgelegt ist hier die Reaktion von Open PEP.
 
 | ID | Code | Bedingung | Aktion |
 |---|---|---|---|
-| `SPEC-002` | `DECISION_BINDING_MISMATCH` | Bindung weicht vom Zugriff ab | nicht weiterleiten |
+| `SPEC-002` | `DECISION_BINDING_MISMATCH` | Bindung weicht vom Zugriff ab (Ausnahme) | nicht weiterleiten |
 | `SPEC-003` | `DECISION_INVALIDATED` | Zugriff ist invalidiert | nicht eröffnen |
 | `SPEC-004` | `OBLIGATION_UNSUPPORTED` | Fähigkeit für eine Pflichtauflage fehlt | nicht freigeben |
 | `SPEC-005` | `OBLIGATION_VIOLATED` | Nachweis einer Auflage bleibt aus oder scheitert | als Verletzung ausweisen, nie als Erfolg |
 | `SPEC-006` | `ENFORCEMENT_REPORT_STALE` | `basedOnSequence` ist veraltet | Stand abgleichen nach LH-FA-15.a |
 | `SPEC-007` | `EXTERNAL_RELEASE_LOCKED` | Restore-Sperre besteht | keine neue Freigabe; nach LH-FA-18.a |
+| `SPEC-027` | `DECISION_EXPIRED` | `validUntil` ist erreicht | nicht eröffnen; nach einem Bericht gilt LH-FA-15.a |
+| `SPEC-028` | `DECISION_PRECONDITION_PENDING` | eine Vorbedingung ist offen | nicht eröffnen; nach LH-FA-08.a |
+| `SPEC-029` | `ACCESS_ALREADY_OPENED` | der Zugriff wurde schon eröffnet | nicht weiterleiten; Stand über `status` lesen |
 
 | ID | Zugriffszustand des BLF | Reaktion von Open PEP |
 |---|---|---|
 | `SPEC-008` | `INVALIDATED` | keine Eröffnung oder Fortsetzung auf Grundlage der alten Entscheidung |
 | `SPEC-009` | `TERMINATION_REQUESTED` | Beendigung ausführen und melden |
 | `SPEC-010` | `EFFECT_UNKNOWN` | als offene Exposition ausweisen |
-| `SPEC-011` | `TERMINATED_VERIFIED` | verifizierte Beendigung ausweisen |
+| `SPEC-011` | `TERMINATED_VERIFIED` | verifizierte Beendigung der Nutzung ausweisen, verbleibende Exposition getrennt |
 | `SPEC-012` | `EXPIRED` | kontrollierte Nutzung beenden |
 
 ## 5. Metriken und Tracing-Felder
@@ -268,7 +286,7 @@ Regeln dieser Sektion: verbindliche OTel-Felder pro Span
 
 | ID | System | Version | Vertrag-Datei |
 |---|---|---|---|
-| `SPEC-013` | BLF (Open IAM) | Commit `a28437292` | [Open IAM – Spezifikation](https://github.com/ida-open/open-iam/blob/a284372921e4b8d4d7da66d58522741ffc133d69/spec/specification.md) |
+| `SPEC-013` | BLF (Open IAM) | Commit `91ac5b9d5` | [Open IAM – Spezifikation](https://github.com/ida-open/open-iam/blob/91ac5b9d5f01e3fc01ce8ba394fcfc765813c0ae/spec/specification.md) |
 
 Maßgeblich sind dort Open IAM SPEC-646 bis SPEC-656 (Schnittstellen, Entscheidung, Auflagen, Gültigkeit, Invalidierung,
 Wiederanlauf) und SPEC-659 (Vertragsfälle). Die zugehörigen Anforderungen sind LH-FA-58 bis LH-FA-61 im Lastenheft von
@@ -299,3 +317,4 @@ schärft, deklariert die ADR aufwärts in ihrem `Schärft:`-Feld
 | 2026-12-31 | Initiale Fassung mit den Festlegungen zum BLF-Profil, zu den Grenzen je Instanz und zum Umgebungs-Check |
 | 2027-01-01 | Festlegungen zur Token-Signatur, zur einmaligen Verwendung des Sicherheitskontexts, zur externen Entscheidungsinstanz mit Entzugssignalen und zum zwischengespeicherten Body; Meldung des ordentlichen Endes an den BLF |
 | 2027-01-01 | Algorithmen je Aussteller geprüft; getrennte Replikate beenden laufende Zugriffe mit externer Entscheidung |
+| 2027-01-01 | Verifizierte Beendigung auf die Nutzung bezogen, verbleibende Exposition getrennt gemeldet; Reaktion auf abgewiesene Berichte; neuer Vertragsstand des BLF mit weiteren Codes |

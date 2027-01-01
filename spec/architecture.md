@@ -217,11 +217,12 @@ sequenceDiagram
     H->>H: Wiederholung und Reihenfolge prüfen
     H->>Z: Zugriff beenden
     H->>L: Bestätigung berichten
-    Z-->>H: Wirkung nachgewiesen
-    H->>L: verifizierte Beendigung berichten
+    H->>H: Ende der Nutzung nachweisen
+    H->>L: verifizierte Beendigung und verbleibende Exposition berichten
 ```
 
-Bleibt der Wirkungsnachweis aus, berichtet Open PEP keine verifizierte Beendigung.
+Bleibt der Nachweis aus, berichtet Open PEP keine verifizierte Beendigung. Vorgänge, die das Ziel schon ausführt, belegt
+das Ende der Nutzung nicht; sie erscheinen als verbleibende Exposition.
 
 ## 5. Fehlermodelle und Resilienz
 

@@ -115,9 +115,13 @@ Beide Liefer-Punkte erfüllt, Änderung auf dem Hauptzweig, Closure-Notiz mit Le
   Ressource (`DECISION_MEASURE_PENDING`). Ohne maschinellen Nachweis bliebe die Sperre dauerhaft. Den Vorschlag
   von Open PEP, einen belegten Nachweis durch zwei berechtigte Personen zuzulassen, prüft Open IAM gegen sein
   Lastenheft; zugesagt ist er nicht. — **Ausgang:** offen bis zur Closure.
-- Open IAM prüft für `slice-828`, ausgelöste Zieloperationen in `EnforcementReport` getrennt zu melden; dessen Form ist
-  bis dahin nicht stabil. Ändert sie sich, sind in der Spezifikation die Durchsetzungsberichte (LH-FA-15.a) und die
-  Beendigung (LH-FA-12.a) nachzuziehen. — **Ausgang:** offen bis zur Closure.
+- Open IAM meldet ausgelöste Zieloperationen getrennt: `TERMINATION_VERIFIED` verlangt dort künftig `evidenceRef` und
+  `residualExposure` mit `NONE` oder `POSSIBLE`; beide Werte beenden `DECISION_MEASURE_PENDING`, außer bei einer
+  angeordneten dauerhaften Zieländerung (`DURABLE`). Ein früher Nachweis soll dort auch aus `INVALIDATED` und `EXPIRED`
+  direkt nach `TERMINATED_VERIFIED` führen; nach dem heutigen Stand zählt er erst nach der Anforderung. Der
+  in `SPEC-013` genannte Stand enthält das noch nicht, und die
+  Namen können sich bis zum Abschluss von `slice-828` ändern. Danach sind `SPEC-013`, LH-FA-12.a und LH-FA-15.a gegen
+  den veröffentlichten Text zu prüfen. — **Ausgang:** offen bis zur Closure.
 
 ## 7. Closure-Notiz
 
