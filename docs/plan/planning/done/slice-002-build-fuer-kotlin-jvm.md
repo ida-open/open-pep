@@ -135,8 +135,9 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-- **Was hat funktioniert:** Eine frische Kopie mit abgelegtem `d-check` baut und testet nach `make build-fetch`. Beleg für den
-  ersten Liefer-Punkt: Eine falsche Erwartung in `AccessIdTest` ergab „4 tests completed, 1 failed“, und `make gates`
+- **Was hat funktioniert:** Eine frische Kopie mit abgelegtem `d-check` baut und testet nach `make build-fetch`.
+  Beleg für den ersten Liefer-Punkt: Eine falsche Erwartung in `AccessIdTest` ergab
+  „4 tests completed, 1 failed“, und `make gates`
   endete mit Exit 2 ohne Gate-Nachweis.
 - **Was ging anders als geplant:** Mit JDK und Gradle im Inventar trat der Auflösungs-Trigger von MR-001 ein; MR-002
   löst sie ab. Der Build gilt nur für Linux auf x86_64, weil das gepinnte JDK nur dort läuft. Die erste Verifikation
