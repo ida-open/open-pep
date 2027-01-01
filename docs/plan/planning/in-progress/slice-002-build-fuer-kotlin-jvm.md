@@ -50,21 +50,21 @@ nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Build und Tests laufen als Teil von `make gates`; ein absichtlich fehlschlagender Test macht das Gate rot, der
+- [x] Build und Tests laufen als Teil von `make gates`; ein absichtlich fehlschlagender Test macht das Gate rot, der
       Beleg steht in §7.
-- [ ] LH-QA-09: JDK und Build-Werkzeug stehen mit Soll im Umgebungs-Inventar; eine abweichende Version macht
+- [x] LH-QA-09: JDK und Build-Werkzeug stehen mit Soll im Umgebungs-Inventar; eine abweichende Version macht
       `make environment-check` rot.
-- [ ] Versionen und Prüfsummen von Build-Werkzeug und Abhängigkeiten sind im Repo festgelegt und werden beim Bauen
+- [x] Versionen und Prüfsummen von Build-Werkzeug und Abhängigkeiten sind im Repo festgelegt und werden beim Bauen
       geprüft.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist; neue Gates stehen in `harness/README.md` §Sensors.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist; neue Gates stehen in `harness/README.md` §Sensors.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 
 ## 3. Plan (vor Code)
 
@@ -113,11 +113,13 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- `ai-harness-init` schreibt den Basissatz des Inventars neu und könnte eigene Zeilen verlieren — **Ausgang:** offen
-  bis zur Closure.
+- `ai-harness-init` schreibt den Basissatz des Inventars neu und könnte eigene Zeilen verlieren — **Ausgang:** weiter
+  offen, `BEO-ALL/inventar-zeilen-gehen-beim-bootstrap-verloren`; der Verlust macht `make gates` rot.
 - Der erste Build braucht Netz, die übrigen Gates laufen netzlos; die Grenze gehört in die Sensor-Datei — **Ausgang:**
-  offen bis zur Closure.
-- `make gates` wird spürbar langsamer — **Ausgang:** offen bis zur Closure.
+  entfallen; der Abruf ist als `make build-fetch` getrennt, `make gates` holt nichts aus dem Netz, und
+  `harness/sensors/test.md` nennt den Bedarf.
+- `make gates` wird spürbar langsamer — **Ausgang:** eingetreten, etwa 13 bis 17 s statt unter 2 s; was mit der Matrix
+  in `make gates` läuft, entscheidet `slice-003`.
 
 ## 7. Closure-Notiz
 
@@ -133,7 +135,19 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure geschrieben.
+- **Was hat funktioniert:** Eine frische Kopie mit abgelegtem `d-check` baut und testet nach `make build-fetch`. Beleg für den
+  ersten Liefer-Punkt: Eine falsche Erwartung in `AccessIdTest` ergab „4 tests completed, 1 failed“, und `make gates`
+  endete mit Exit 2 ohne Gate-Nachweis.
+- **Was ging anders als geplant:** Mit JDK und Gradle im Inventar trat der Auflösungs-Trigger von MR-001 ein; MR-002
+  löst sie ab. Der Build gilt nur für Linux auf x86_64, weil das gepinnte JDK nur dort läuft. Die erste Verifikation
+  bestätigte den Slice nicht: Abgeschaltete parametrisierte Tests blieben grün, weil Gradle sie als Suite meldet.
+- **Architektur-Beobachtung:** Der erste Code entstand ohne Architekturtest; diese Folgepflicht trägt `slice-004`.
+- **Steering-Loop-Eintrag:** Sensor ergänzt: Übersprungene Tests und nicht eingebundene Module sind rot, Grenzen in
+  `harness/sensors/test.md`. Gegenproben müssen jede Form des zugesagten Verstoßes abdecken, nicht nur einen Vertreter.
+- **Beobachtungs-Register (`../observations/`):** neu angelegt, je mit Beleg `evidence/slice-002.md`:
+  `BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft` und `BEO-ALL/inventar-zeilen-gehen-beim-bootstrap-verloren`.
+- **Folge-Slices:** keine neuen; `slice-003` und `slice-004` liegen in `open/`.
+- **Risiken aus §6:** jedes mit Ausgang, siehe dort.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
