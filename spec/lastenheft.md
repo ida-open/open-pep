@@ -1,10 +1,10 @@
 # Lastenheft — Open PEP
 
-**Version:** 0.1.0 
+**Version:** 1.0.0
 
-**Status:** Draft
+**Status:** Accepted
 
-**Auftraggeber:** pt9912, **Autor:** Projektentwurf (ChatGPT), **Datum:** 2026-12-31.
+**Auftraggeber:** pt9912, **Autor:** Projektentwurf (ChatGPT), **Datum:** 2027-01-01.
 
 ---
 
@@ -1092,3 +1092,4 @@ Zurückgezogene Anforderungen behalten ihre ID. Vor `Accepted` sind Änderungen 
 | Version | Datum      | Änderung         | Verweis |
 | ------- | ---------- | ---------------- | ------- |
 | 0.1.0   | 2026-12-31 | Initiale Fassung | —       |
+| 1.0.0   | 2027-01-01 | Erste vom Auftraggeber angenommene Fassung | — |
