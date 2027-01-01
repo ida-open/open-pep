@@ -49,19 +49,19 @@ nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Alle sieben Module liegen unter `modules/`, verschoben in einem reinen Move-Commit; Projektnamen und Koordinaten
+- [x] Alle sieben Module liegen unter `modules/`, verschoben in einem reinen Move-Commit; Projektnamen und Koordinaten
       im Build sind unverändert.
-- [ ] LH-RB-06: `make architecture-fixtures` weist jede Regel an den neuen Orten nach, mit mindestens so vielen Fällen
+- [x] LH-RB-06: `make architecture-fixtures` weist jede Regel an den neuen Orten nach, mit mindestens so vielen Fällen
       wie vor dem Umzug; ein Modul am alten Ort ist rot.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist; neue Gates stehen in `harness/README.md` §Sensors.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist; neue Gates stehen in `harness/README.md` §Sensors.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 
 ## 3. Plan (vor Code)
 
@@ -106,10 +106,11 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Ein vergessener Pfad in den Gate-Regeln nimmt ein Modul still von der Prüfung aus — **Ausgang:** offen bis zur
-  Closure.
+- Ein vergessener Pfad in den Gate-Regeln nimmt ein Modul still von der Prüfung aus — **Ausgang:** entfallen;
+  jede Pfadregel einzeln abgeschwächt macht `make architecture-fixtures` rot.
 - `a-check` leitet das Verzeichnis eines Moduls aus dem Projektnamen ab und beurteilt Kanten im Build danach nicht
-  mehr — **Ausgang:** offen bis zur Closure.
+  mehr — **Ausgang:** entfallen; jedes Modul steht mit seinem Ort unter `build_edges`, und `place-missing` meldet einen
+  fehlenden Eintrag.
 
 ## 7. Closure-Notiz
 
@@ -125,7 +126,19 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure geschrieben.
+- **Was hat funktioniert:** Der reine Move hielt alle Dateien unverändert. Projektpfade, Koordinaten und Abhängigkeiten
+  sind laut Gradle dieselben, und es laufen dieselben Tests.
+- **Was ging anders als geplant:** Das Abschwächen der Pfadregeln zeigte drei Regeln ohne Beispiel, das Review eine
+  vierte Lücke: Ein fehlender Ort unter `build_edges` blieb grün. Dafür kam die Regel `place-missing` hinzu; sie
+  entstand nach dem Review, und das Review der nächsten Änderung am Architektur-Gate liest sie mit.
+- **Architektur-Beobachtung:** keine; der Modulschnitt ist unverändert. Der Stand des Move-Commits baut allein nicht,
+  `git bisect` überspringt ihn.
+- **Steering-Loop-Eintrag:** Sensor ergänzt: `place-missing` in `tools/repo/architecture.sh` mit einem Beispiel je
+  Modul; eine Zuordnung, die das Werkzeug sonst rät, ist damit Pflicht.
+- **Beobachtungs-Register (`../observations/`):** `evidence/slice-006.md` in
+  `BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft` ergänzt.
+- **Folge-Slices:** keine.
+- **Risiken aus §6:** jedes mit Ausgang, siehe dort.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
