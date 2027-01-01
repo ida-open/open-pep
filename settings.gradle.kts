@@ -10,6 +10,12 @@ dependencyResolutionManagement {
     repositories {
         mavenCentral()
     }
+    // tools/repo/gradle.sh uebergibt hier kotlinVorherige; ohne Angabe gilt kotlin aus gradle/libs.versions.toml.
+    versionCatalogs {
+        create("libs") {
+            providers.gradleProperty("openpep.kotlin").orNull?.let { version("kotlin", it) }
+        }
+    }
 }
 
 rootProject.name = "open-pep"

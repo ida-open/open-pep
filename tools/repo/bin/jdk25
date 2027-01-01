@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# jdk25 version — meldet die Version des gepinnten JDK in der Form, die `make environment-check` liest.
+# Kopplung: repo.mk stellt dieses Verzeichnis allein fuer environment-check in den PATH.
+exec bash "${BASH_SOURCE[0]%/*}/../gradle.sh" jdk-version jdk25

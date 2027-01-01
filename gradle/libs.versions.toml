@@ -1,6 +1,8 @@
 # Feste Versionen; die Pruefsummen stehen in gradle/verification-metadata.xml (make build-checksums).
+# kotlin ist die aktuelle Minor-Version, kotlinVorherige die davor; zusammen sind sie die Kotlin-Seite der Laufzeitmatrix.
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
+kotlinVorherige = "2.4.21"
 junit = "6.1.3"
 
 [libraries]

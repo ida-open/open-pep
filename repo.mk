@@ -23,10 +23,10 @@
 
 .PHONY: test architecture-check architecture-fixtures build-fetch build-checksums
 
-# tools/repo/bin fuehrt jdk21, gradle und a-check in der Aufrufform, die die Pruefform "exakt" des Inventars verlangt.
+# tools/repo/bin fuehrt jdk21, jdk25, gradle und a-check in der Aufrufform, die die Pruefform "exakt" des Inventars verlangt.
 environment-check: export PATH := $(CURDIR)/tools/repo/bin:$(PATH)
 
-test: environment-check ## Alle Module uebersetzen und testen, mit gepinntem JDK und ohne Netz — in gates
+test: environment-check ## Alle Module mit jeder JDK- und Kotlin-Version der Laufzeitmatrix testen, ohne Netz — in gates
 	@bash tools/repo/gradle.sh test
 
 architecture-check: environment-check ## Modulschnitt, Abhaengigkeiten und Importe gegen .a-check.yml pruefen, ohne Netz — in gates
@@ -35,7 +35,7 @@ architecture-check: environment-check ## Modulschnitt, Abhaengigkeiten und Impor
 architecture-fixtures: environment-check ## Je Architekturregel ein Negativbeispiel, das rot sein muss — in gates
 	@bash tools/repo/architecture-fixtures.sh
 
-build-fetch: ## Gepinntes JDK, Gradle, a-check und Bibliotheken holen (braucht Netz) — KEIN Gate
+build-fetch: ## Gepinnte JDKs, Gradle, a-check und Bibliotheken holen (braucht Netz) — KEIN Gate
 	@bash tools/repo/tools-fetch.sh
 	@bash tools/repo/gradle.sh fetch
 
