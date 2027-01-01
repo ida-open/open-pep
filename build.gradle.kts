@@ -9,9 +9,15 @@ subprojects {
         val uebersprungen = mutableListOf<String>()
         addTestListener(object : TestListener {
             override fun beforeSuite(suite: TestDescriptor) = Unit
-            override fun afterSuite(suite: TestDescriptor, result: TestResult) = Unit
+
+            // Parametrisierte Tests und Testfabriken meldet Gradle als Suite; die Wurzel ohne Eltern ist der Lauf selbst.
+            override fun afterSuite(suite: TestDescriptor, result: TestResult) {
+                if (suite.parent != null) merke(suite, result)
+            }
             override fun beforeTest(test: TestDescriptor) = Unit
-            override fun afterTest(test: TestDescriptor, result: TestResult) {
+            override fun afterTest(test: TestDescriptor, result: TestResult) = merke(test, result)
+
+            private fun merke(test: TestDescriptor, result: TestResult) {
                 if (result.resultType == TestResult.ResultType.SKIPPED) {
                     uebersprungen += "${test.className} > ${test.displayName}"
                 }

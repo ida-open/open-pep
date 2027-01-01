@@ -60,7 +60,8 @@ Ausgänge des Skripts; `make` meldet jeden Ausgang ungleich 0 selbst mit Exit 2.
   einem Syntaxfehler → eine neuere Bash in den `PATH` stellen.
 - **`d-check` fehlt** — in einem frischen Klon der Normalfall → `make dcheck-fetch`
   (braucht Netz, `curl` und `tar`).
-- **`jdk21` oder `gradle` unlesbar** — in einem frischen Klon der Normalfall → `make build-fetch`.
+- **`jdk21` oder `gradle` unlesbar** — in einem frischen Klon der Normalfall → `make build-fetch`
+  (braucht Netz, `curl` und `tar`).
 - **Inventar in ungültiger Form** — die Meldung beginnt mit `AUFFORM` und nennt die
   Zeile → den Eintrag berichtigen.
 

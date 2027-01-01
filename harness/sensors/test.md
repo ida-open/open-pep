@@ -15,10 +15,12 @@ Bindung: [LH-RB-05](../../spec/lastenheft.md#lh-rb-05--plattform) und
 1. **Eine Version.** Geprüft ist ein JDK und eine Kotlin-Version, nicht die Matrix aus LH-RB-05.
 2. **Herkunft der Prüfsummen.** Die Werte in `gradle/verification-metadata.xml` stammen vom ersten Abruf. Sie halten
    spätere Änderungen fest und belegen nicht die Herkunft vom Hersteller.
-3. **Netz.** Gradle holt nichts nach; die Tests selbst sind nicht vom Netz getrennt.
-4. **Plattform.** Das gepinnte JDK gilt für Linux auf x86_64.
-5. **Modul ohne Testquellen.** Es wird übersetzt und ist grün; dass Tests fehlen, meldet der Lauf nicht.
-6. **Abdeckung, Lint und Architekturregeln** prüft der Lauf nicht.
+3. **JDK und Gradle-Distribution.** Ihre Prüfsummen prüft allein der Abruf; was danach in `.harness/state/` verändert
+   wird, bemerkt der Lauf nicht. Bibliotheken und Wrapper-JAR prüft jeder Lauf.
+4. **Netz.** Gradle holt nichts nach; die Tests selbst sind nicht vom Netz getrennt.
+5. **Plattform.** Das gepinnte JDK gilt für Linux auf x86_64.
+6. **Modul ohne Testquellen.** Es wird übersetzt und ist grün; dass Tests fehlen, meldet der Lauf nicht.
+7. **Abdeckung, Lint und Architekturregeln** prüft der Lauf nicht.
 
 ## Ausgänge von `tools/repo/gradle.sh`
 
@@ -27,10 +29,11 @@ Bindung: [LH-RB-05](../../spec/lastenheft.md#lh-rb-05--plattform) und
 | Exit | Bedeutung |
 |---|---|
 | 0 | alle Module übersetzt, alle Tests bestanden |
-| 1 | Befund von Gradle: Übersetzung, Test, nicht eingebundenes Modul oder Prüfsumme; auch eine fehlende Bibliothek (`No cached version … available for offline mode`), dann hilft `make build-fetch` |
+| 1 | Befund von Gradle: Übersetzung, Test, nicht eingebundenes Modul oder Prüfsumme; auch eine fehlende Bibliothek (`No cached version … available for offline mode` oder `Plugin … was not found`), dann hilft `make build-fetch` |
 | 2 | kein Urteil: JDK oder Gradle fehlt, Wrapper verändert, oder Inventar und Pin nennen verschiedene Versionen |
 
 ## Sperren
 
-- **JDK, Gradle oder Bibliotheken fehlen** — in einem frischen Klon der Normalfall → `make build-fetch`.
-- **Neue oder geänderte Abhängigkeit** → `make build-checksums`, danach den Diff der Prüfsummen prüfen.
+- **JDK, Gradle oder Bibliotheken fehlen** — in einem frischen Klon der Normalfall → `make build-fetch`
+  (braucht Netz, `curl` und `tar`).
+- **Neue oder geänderte Abhängigkeit** → `make build-checksums` (braucht Netz), danach den Diff der Prüfsummen prüfen.

@@ -17,7 +17,8 @@ rootProject.name = "open-pep"
 include("open-pep-domain")
 
 // Ein Verzeichnis mit Build-Datei, das hier nicht eingebunden ist, bricht jeden Lauf ab: Sein Code bliebe ungeprueft.
-val eingebunden = rootProject.children.map { it.projectDir }.toSet()
+fun alle(projekt: ProjectDescriptor): List<ProjectDescriptor> = projekt.children.flatMap { listOf(it) + alle(it) }
+val eingebunden = alle(rootProject).map { it.projectDir }.toSet()
 val vergessen = rootDir.walkTopDown()
     .onEnter { !it.name.startsWith(".") && it.name !in setOf("build", "src") || it == rootDir }
     .filter { it.name == "build.gradle.kts" && it.parentFile != rootDir && it.parentFile !in eingebunden }
