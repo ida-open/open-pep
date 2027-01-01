@@ -4,9 +4,9 @@
 
 Rot heißt: Eine Abhängigkeit im Build oder ein Import verletzt eine Regel aus `.a-check.yml`, eine Quelldatei oder ein
 Modul liegt außerhalb der vorgesehenen Orte, ein anderes Modul des BLF als `blf-api` ist eingebunden, die BOM ist
-unvollständig, oder eine Datei hat eine Form, die das Gate nicht beurteilen kann (Java, Groovy-Build-Datei, zwei
-Anweisungen in einer Importzeile, ein Name über mehrere Zeilen). Jeder Befund steht als `pfad:zeile: regel: meldung`.
-Der Lauf braucht weder Docker noch Netz.
+unvollständig, oder eine Datei hat eine Form, die das Gate nicht beurteilen kann (Java, Groovy-Build-Datei, ein Name
+über mehrere Zeilen, eine offene Zeichenkette). Jeder Befund steht als `pfad:zeile: regel: meldung`. Der Lauf braucht
+weder Docker noch Netz.
 
 Bindung: [LH-RB-06](../../spec/lastenheft.md#lh-rb-06--hexagonale-architektur),
 [LH-QA-05](../../spec/lastenheft.md#lh-qa-05--austauschbarkeit) und
@@ -27,7 +27,7 @@ Schichttabelle in [`architecture.md` §2](../../spec/architecture.md#2-schichten
 | Quelltext und Build-Dateien nur in Kotlin und in beurteilbarer Form | `java-source`, `groovy-build`, `unjudged` | `tools/repo/architecture.sh` |
 | Jede Quellwurzel steht unter `resolution`, keine Gruppe ist von der Prüfsumme ausgenommen | `root-missing`, `trusted-group` | `tools/repo/architecture.sh` |
 | Jedes Framework-Modul steht mit seinem Ort unter `build_edges` | `place-missing` | `tools/repo/architecture.sh` |
-| Adapter und Kompositionen nutzen das Testkit allein in Tests | `testkit-leak`, `forbidden-construct` | `forbidden_constructs`, `tools/repo/architecture.sh` |
+| Adapter und Kompositionen nutzen das Testkit allein in Tests | `testkit-leak`, `tech-leak`, `forbidden-construct` | `tech`, `forbidden_constructs`, `tools/repo/architecture.sh` |
 | Die BOM nennt jedes Framework-Modul | `bom-missing` | `tools/repo/architecture.sh` |
 
 `make architecture-fixtures` belegt jede Zeile mit mindestens einem Verstoß: Es legt je Fall einen Baum mit den echten
@@ -40,20 +40,21 @@ verbotene Gegenkante auch einen Zyklus schließt. Erlaubte Formen müssen grün 
    es nicht.
 2. **Ausgeschriebene Namen.** Ohne Import erfasst das Gate nur die Liste unter `tech`; ein anderer Typ, etwa
    `java.util.logging.Logger`, fällt allein als Import auf. Ein Produkt außerhalb der Liste braucht eine Abhängigkeit,
-   und die ist in einem Framework-Modul ein Befund. Ein- und Ausgabe über `println` oder `System` prüft
-   niemand.
+   und die ist in einem Framework-Modul ein Befund. Auch ein Name aus der Liste bleibt ohne Befund, wenn er Backticks
+   oder am Punkt ein Leerzeichen trägt oder in einer Zeichenkette steht, etwa als Ausdruck
+   `"${java.net.http.HttpClient.newHttpClient()}"`. Strenger ist `forbidden_constructs`: Ein dort gesperrter Name ist
+   auch in einer Zeichenkette rot. Ein- und Ausgabe über `println` oder `System` prüft niemand.
 3. **Tests.** Importe in `src/test` sind frei; die Abhängigkeiten der Tests in der Build-Datei gelten wie alle anderen.
    Ausnahme ist das Testkit in Tests von Adaptern und Kompositionen: Der Aufruf `testImplementation(…)` steht dafür
-   allein in seiner Zeile, der Import in `src/test`. In `src/main` erkennt das Gate einen Import mit Backticks nicht;
-   er übersetzt nur, wenn die Build-Datei das Testkit auf einem Umweg nach Grenze 4 einbindet.
+   allein in seiner Zeile, der Import in `src/test`. In `src/main` erkennt das Gate das Testkit nicht, wenn sein Name
+   ohne Import und mit Backticks oder einem Leerzeichen am Punkt ausgeschrieben ist; das übersetzt nur, wenn die
+   Build-Datei das Testkit auf einem Umweg nach Grenze 4 einbindet.
 4. **Adapter und Kompositionen.** Ihre Build-Dateien haben keine geschlossene Liste. Einen Alias des Versionskatalogs
    meldet a-check nur als Hinweis. `add(…)`, `apply(…)` und `dependencies.…` sind rot; weitere Umwege über die
    Programmierschnittstelle von Gradle sieht das Gate nicht.
 5. **Orte als Teil des Pfads.** Die Ausnahmen unter `tech` vergleicht a-check als Teil des Pfads: Auch ein Adapter
    `adapters/driven/blf-…` darf `blf-api` nutzen.
 6. **Kommentare in Build-Dateien.** `blf-module` liest sie mit; ein Name `blf-…` außer `blf-api` ist auch dort rot.
-   Ebenso rot sind ein Kommentar hinter `import` und zwei Importe in einer Zeile, wenn sie in einem Kommentar oder
-   einer Zeichenkette stehen.
 7. **Erzeugter Code.** Was unter `build/` eines Moduls liegt, prüft das Gate nicht; seine Abhängigkeiten stehen in der
    Build-Datei und gelten.
 8. **Build-Logik.** Das Verzeichnis eines Projekts nennt `build_edges`; ob `settings.gradle.kts` dasselbe einbindet,

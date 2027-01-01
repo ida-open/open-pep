@@ -107,12 +107,17 @@ pruefe "Bestand"
 
 # Schichttabelle: jede verbotene Richtung als Import.
 import modules/open-pep-domain domain core-impurity $paket.{api.Eingang,adapterapi.Ausgang,core.Ablauf}
-import modules/open-pep-domain domain wrong-direction $paket.{testkit.Vertragsfall,contextverifier.Pruefung}
-import modules/open-pep-api api wrong-direction $paket.{adapterapi.Ausgang,core.Ablauf,testkit.Vertragsfall,contextverifier.Pruefung}
-import modules/open-pep-adapter-api adapterapi wrong-direction $paket.{api.Eingang,core.Ablauf,testkit.Vertragsfall,contextverifier.Pruefung}
-import modules/open-pep-core core wrong-direction $paket.{testkit.Vertragsfall,contextverifier.Pruefung}
+import modules/open-pep-domain domain core-impurity $paket.testkit.Vertragsfall
+import modules/open-pep-domain domain wrong-direction $paket.contextverifier.Pruefung
+import modules/open-pep-api api wrong-direction $paket.{adapterapi.Ausgang,core.Ablauf,contextverifier.Pruefung}
+import modules/open-pep-api api port-impurity $paket.testkit.Vertragsfall
+import modules/open-pep-adapter-api adapterapi wrong-direction $paket.{api.Eingang,core.Ablauf,contextverifier.Pruefung}
+import modules/open-pep-adapter-api adapterapi port-impurity $paket.testkit.Vertragsfall
+import modules/open-pep-core core app-impurity $paket.testkit.Vertragsfall
+import modules/open-pep-core core wrong-direction $paket.contextverifier.Pruefung
 import modules/open-pep-testkit testkit wrong-direction $paket.{core.Ablauf,contextverifier.Pruefung}
-import modules/open-pep-context-verifier contextverifier wrong-direction $paket.{api.Eingang,adapterapi.Ausgang,core.Ablauf,testkit.Vertragsfall}
+import modules/open-pep-context-verifier contextverifier wrong-direction $paket.{api.Eingang,adapterapi.Ausgang,core.Ablauf}
+import modules/open-pep-context-verifier contextverifier tech-leak $paket.testkit.Vertragsfall
 import modules/open-pep-core core '' $paket.{domain.Modell,api.Eingang,adapterapi.Ausgang} java.util.UUID java.time.Instant
 
 # Dieselbe Tabelle als Abhaengigkeit im Build, auch fuer Adapter und Kompositionen.
@@ -144,7 +149,15 @@ for ort in adapters/driving/vier adapters/driven/vier compositions/vier; do
 	pruefe "$ort nutzt das Testkit in Tests"
 	neu
 	datei $ort/$quelle/vier/Fall.kt "package $paket.vier\n\nimport $paket.testkit.Vertragsfall"
-	pruefe "$ort importiert das Testkit" "$ort/$quelle/vier/Fall.kt forbidden-construct"
+	pruefe "$ort importiert das Testkit" "$ort/$quelle/vier/Fall.kt forbidden-construct" \
+		"$ort/$quelle/vier/Fall.kt tech-leak"
+	for name in "$paket.\`testkit\`" "$paket. testkit" "$paket\n.testkit"; do
+		for import in "import " "import/* */"; do
+			neu
+			datei $ort/$quelle/vier/Fall.kt "package $paket.vier\n\n$import$name.Vertragsfall"
+			pruefe "$ort mit $import$name" "$ort/$quelle/vier/Fall.kt tech-leak"
+		done
+	done
 done
 kante adapters/driving/vier/build.gradle.kts '' open-pep-domain open-pep-api
 kante adapters/driven/vier/build.gradle.kts '' open-pep-domain open-pep-adapter-api
@@ -254,6 +267,10 @@ for modul in "$repo"/modules/open-pep-*/; do
 	pruefe "$modul ohne Ort unter build_edges" "modules/$modul/build.gradle.kts place-missing"
 done
 neu
+sed -i 's#^    ":open-pep-api": .*#    ":open-pep-api": "modules/open-pep-core"#' "$baum/.a-check.yml"
+pruefe "Modul mit falschem Ort unter build_edges" "modules/open-pep-api/build.gradle.kts place-missing" \
+	"modules/open-pep-testkit/build.gradle.kts wrong-direction"
+neu
 datei adapters/driven/open-pep-core/build.gradle.kts ''
 datei modules/open-pep-domain/build.gradle.kts 'dependencies {\n    implementation(project(":open-pep-core"))\n}'
 pruefe "Kante trotz zweitem Verzeichnis gleichen Namens" "modules/open-pep-domain/build.gradle.kts core-impurity" \
@@ -287,27 +304,56 @@ neu
 sed -i '/open-pep-core/d' "$baum/modules/open-pep-bom/build.gradle.kts"
 pruefe "BOM ohne ein Modul" "modules/open-pep-bom/build.gradle.kts bom-missing"
 
+# verboten <name> <inhalt> — der Kern nennt java.net.http.HttpClient, und das Gate meldet den Namen selbst
+verboten() {
+	neu
+	datei "modules/open-pep-core/$quelle/core/Fall.kt" "$2"
+	pruefe "$1" "modules/open-pep-core/$quelle/core/Fall.kt app-impurity" "modules/open-pep-core/$quelle/core/Fall.kt import-unlisted"
+}
+
+# Gueltige Schreibweisen eines verbotenen Imports: Kommentar, Zeichenkette davor, zwei Anweisungen, Zeilenende CR.
+http=java.net.http.HttpClient
+text='"""'
+for zeile in "import/* */$http" "import /* */ $http" "/* */ import $http" "import java.net/* */.http.HttpClient" \
+	"import/* /* */ */$http" "/* /* */ */ import $http" "/*\n/* */\n*/ import $http" "import/*\n*/$http" \
+	"import java.util.UUID; import $http" "import java.util.UUID import $http" "// \x00\nimport/* */$http" \
+	"val fall: $http? = null" "val fall: java.net/* */.http.HttpClient? = null" \
+	"val fall: java.net./* */http.HttpClient? = null"; do
+	verboten "Schreibweise $zeile" "package $paket.core\n\n$zeile"
+done
+for zeile in "package $paket.core; import $http" "package $paket.core import $http" \
+	"@file:Suppress(\"x\") import $http" "package $paket.core\r\rimport $http\r"; do
+	verboten "Schreibweise $zeile" "$zeile"
+done
+for davor in "$text\n\`\n$text" "$text\n/*\n$text" '"${"/*"}"' "${text}a \"/*\" b$text"; do
+	for zeile in "import $http" "import/* */$http"; do
+		verboten "$zeile hinter $davor" \
+			"@file:Suppress($davor)\n/* Lizenz */\npackage $paket.core\n\n$zeile\n\n// siehe **/x"
+	done
+done
+for zeile in "/* /* */ import $http */" "/*\nimport java.util.UUID; import $http\n*/" \
+	"val fall = $text\nimport $http\n$text" "import java.util.UUID; import java.time.Instant" \
+	"import/* */java.util.UUID"; do
+	neu
+	datei "modules/open-pep-core/$quelle/core/Fall.kt" "package $paket.core\n\n$zeile"
+	pruefe "kein verbotener Import: $zeile"
+done
+
 # Schreibweisen, die a-check nicht beurteilt.
 neu
-datei modules/open-pep-core/$quelle/core/Fall.kt "package $paket.core; import java.net.http.HttpClient"
-pruefe "package und import in einer Zeile" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
-neu
-datei modules/open-pep-core/$quelle/core/Fall.kt "package $paket.core\n\nimport java.util.UUID; import java.net.http.HttpClient"
-pruefe "zwei Importe in einer Zeile" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
+datei modules/open-pep-core/$quelle/core/Fall.kt "package $paket.core\n\nval fall = $text"
+pruefe "offene Zeichenkette" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
 neu
 datei modules/open-pep-core/$quelle/core/Fall.kt "package $paket.core\n\nval fall: java.net.\n    http.HttpClient? = null"
 pruefe "Name ueber zwei Zeilen" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
-neu
-datei modules/open-pep-core/$quelle/core/Fall.kt "package $paket.core\n\nimport/* */java.net.http.HttpClient"
-pruefe "Kommentar hinter import" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
 
 neu
-datei "modules/open-pep-core/$quelle/core/Ein Fall.kt" "package $paket.core; import java.net.http.HttpClient"
+datei "modules/open-pep-core/$quelle/core/Ein Fall.kt" "package $paket.core\n\nval fall: java.net.\n    http.HttpClient? = null"
 pruefe "Leerzeichen im Dateinamen" "modules/open-pep-core/$quelle/core/Ein Fall.kt unjudged"
 neu
-datei modules/open-pep-core/$quelle/core/Fall.kt "\xef\xbb\xbfimport java.net.http.HttpClient"
+datei modules/open-pep-core/$quelle/core/Fall.kt "\xef\xbb\xbfimport java.util.UUID"
 pruefe "Bytereihenfolge-Marke" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
-for zeile in 'dependencies.create(":open-pep-core")' 'dependencies.add("implementation", project(":open-pep-core"))' 'apply(from = "../mehr.gradle.kts")' \
+for zeile in '// \x00\ndependencies.create(":open-pep-core")' 'dependencies.create(":open-pep-core")' 'dependencies.add("implementation", project(":open-pep-core"))' 'apply(from = "../mehr.gradle.kts")' \
 	'dependencies {\n    add("implementation", project(":open-pep-core"))\n}'; do
 	neu
 	datei adapters/driving/eins/build.gradle.kts "$zeile"
@@ -320,9 +366,6 @@ pruefe "Java im Paket build" "modules/open-pep-core/$quelle/core/build/Fall.java
 neu
 datei adapters/driving/eins/src/main/java/Fall.kt 'package eins'
 pruefe "Kotlin unter src/main/java" "adapters/driving/eins/src/main/java/Fall.kt unjudged"
-neu
-datei modules/open-pep-core/$quelle/core/Fall.kt "package $paket.core\n// \x00\nimport/* */java.net.http.HttpClient"
-pruefe "NUL-Zeichen" "modules/open-pep-core/$quelle/core/Fall.kt unjudged"
 neu
 sed -i '1i /* Versionen */' "$baum/modules/open-pep-bom/build.gradle.kts"
 pruefe "BOM mit Kommentar"

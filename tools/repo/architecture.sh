@@ -13,9 +13,9 @@
 #   groovy-build Keine Groovy-Build-Datei: Gradle zieht build.gradle der geprueften build.gradle.kts vor.
 #   module-place Ein Modul liegt an einem der festen Orte; ein Untermodul haette keine eigene Regel.
 #   bom-missing  open-pep-bom nennt jedes andere Modul open-pep-*.
-#   unjudged     Kein Quelltext, den a-check nur als unbeurteilt meldet, kein Kommentar direkt hinter import, keine
-#                Bytereihenfolge-Marke am Dateianfang, kein Kotlin ausserhalb von src/<Quellsatz>/kotlin und in
-#                Build-Dateien kein add(, apply( oder dependencies.
+#   unjudged     Kein Quelltext, den a-check nur als unbeurteilt meldet, keine Bytereihenfolge-Marke am
+#                Dateianfang, kein Kotlin ausserhalb von src/<Quellsatz>/kotlin und in Build-Dateien kein add(, apply(
+#                oder dependencies.
 # Kopplung: tools/repo/tool-pins.txt nennt die Version, tools/harness/environment-inventory.txt dasselbe Soll.
 # Exit 0 ohne Befund, 1 mit Befund, 2 ohne Urteil (a-check fehlt, Pins widerspruechlich, Konfiguration ungueltig).
 set -euo pipefail
@@ -108,7 +108,6 @@ done < <({ grep -anoHE '(^|[^A-Za-z0-9_-])blf-[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*' 
 
 melde trusted-group "pauschale Ausnahme von der Pruefsumme" \
 	-E '<trust|<verify-signatures>[[:space:]]*true' gradle/verification-metadata.xml
-melde unjudged "Kommentar direkt hinter import" -E '(^|[[:space:];])import[[:space:]]*/[*/]' "${kotlin[@]}"
 melde unjudged "Bytereihenfolge-Marke" $'^\xef\xbb\xbf' "${kotlin[@]}"
 melde unjudged "Abhaengigkeiten stehen allein als Aufruf im Block dependencies" \
 	-E '(^|[^A-Za-z0-9_])((add|apply)[[:space:]]*\(|dependencies[[:space:]]*\.)' "${modulbuilds[@]}"

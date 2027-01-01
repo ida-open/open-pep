@@ -34,8 +34,8 @@ layers:
   driving: {globs: ["adapters/driving/**"], role: adapter, direction: driving}
   driven: {globs: ["adapters/driven/**"], role: adapter, direction: driven}
   composition: {globs: ["compositions/**"]}
-# Die Kanten zum Testkit gelten allein fuer Tests: Im ausgelieferten Code sperrt forbidden_constructs den Import, und
-# tools/repo/architecture.sh laesst in der Build-Datei nur testImplementation zu (Regel testkit-leak).
+# Die Kanten zum Testkit gelten allein fuer Tests: Im ausgelieferten Code sperren tech und forbidden_constructs den
+# Import, und tools/repo/architecture.sh laesst in der Build-Datei nur testImplementation zu (Regel testkit-leak).
 edges:
   - {from: driving-ports, to: domain}
   - {from: driven-ports, to: domain}
@@ -94,6 +94,7 @@ tech:
   - pattern: '^(java\.(io|net|nio|rmi|sql)|javax|jakarta|com|org|net|kotlinx|okhttp3|reactor|io\.(grpc|helidon|ktor|lettuce|micrometer|micronaut|nats|netty|opentelemetry|quarkus|smallrye|undertow|vertx))\.'
     match: regex
     adapter: ["adapters/", "compositions/", "modules/open-pep-testkit/"]
+  - {pattern: "io.github.pt9912.openpep.testkit", adapter: "modules/open-pep-testkit/"}
   - {pattern: "io.github.pt9912.openiam", adapter: ["adapters/driving/blf", "adapters/driven/blf"]}
 # Die Build-Datei eines Framework-Moduls traegt nur, was hier steht; so ist auch ein Alias des Versionskatalogs, den
 # build_edges nicht aufloest, ein Befund.
