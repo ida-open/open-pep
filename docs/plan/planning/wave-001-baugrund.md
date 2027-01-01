@@ -54,7 +54,7 @@ Lifecycle-Verzeichnis und wird hier **nicht** gespiegelt.
 | [slice-002-build-fuer-kotlin-jvm](done/slice-002-build-fuer-kotlin-jvm.md) | Build für Kotlin/JVM als Gate | LH-RB-05, LH-QA-09 |
 | [slice-003-laufzeitmatrix](open/slice-003-laufzeitmatrix.md) | Laufzeitmatrix für JDK und Kotlin | LH-RB-05 |
 | [slice-004-modulschnitt-und-architekturtest](done/slice-004-modulschnitt-und-architekturtest.md) | Modulschnitt und Architekturtest als Gate | LH-RB-06, LH-QA-05 |
-| [slice-005-kernmodell-und-ports](open/slice-005-kernmodell-und-ports.md) | Kernmodell und erste Ports | LH-RB-06, LH-FA-01, LH-FA-05, LH-FA-07 |
+| [slice-005-kernmodell-und-ports](next/slice-005-kernmodell-und-ports.md) | Kernmodell und erste Ports | LH-RB-06, LH-FA-01, LH-FA-05, LH-FA-07 |
 
 `slice-002` kommt zuerst. Danach können `slice-003` und `slice-004` nebeneinander laufen; `slice-005` folgt auf
 `slice-004`.
