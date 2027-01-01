@@ -48,19 +48,19 @@ nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] LH-RB-05: Die Tests laufen gegen jede JDK- und Kotlin-Version der Matrix; das Ergebnis weist jede Kombination
+- [x] LH-RB-05: Die Tests laufen gegen jede JDK- und Kotlin-Version der Matrix; das Ergebnis weist jede Kombination
       einzeln aus.
-- [ ] Die Versionen der Matrix stehen an genau einer Stelle, und ein fehlendes JDK macht die Prüfung rot statt sie
+- [x] Die Versionen der Matrix stehen an genau einer Stelle, und ein fehlendes JDK macht die Prüfung rot statt sie
       auszulassen.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist; neue Gates stehen in `harness/README.md` §Sensors.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist; neue Gates stehen in `harness/README.md` §Sensors.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 
 ## 3. Plan (vor Code)
 
@@ -105,9 +105,11 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - Die JDKs liegen außerhalb des Systempfads; ein Lauf mit dem JDK des Systems statt dem gepinnten fiele nicht auf,
-  wenn das Ergebnis die tatsächliche Version nicht nennt — **Ausgang:** offen bis zur Closure.
+  wenn das Ergebnis die tatsächliche Version nicht nennt — **Ausgang:** entfallen; jeder Test-Task vergleicht die
+  Version, die das gestartete JDK meldet, mit dem Pin und ist bei Abweichung rot.
 - Die volle Matrix in `make gates` dauert zu lange; dann läuft sie als eigenes Target vor dem Release, und
-  `make gates` prüft nur die kleinste JDK-Version — **Ausgang:** offen bis zur Closure.
+  `make gates` prüft nur die kleinste JDK-Version — **Ausgang:** entfallen; `make gates` dauert mit der vollen Matrix
+  rund zwei Minuten, sie bleibt darin.
 
 ## 7. Closure-Notiz
 
@@ -123,7 +125,19 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure geschrieben.
+- **Was hat funktioniert:** Ein eingebauter Fehler je Annahme (fehlendes oder falsches JDK, übergangene Kotlin-Angabe,
+  Test nur auf einem JDK rot) prüfte die Matrix selbst. Abruf und Lauf gelingen auch ohne vorhandene Ablage.
+- **Was ging anders als geplant:** Die erste Auswertung suchte Fehler und blieb grün, als eine Kotlin-Version zweimal
+  und die andere gar nicht lief. Und §1 spricht von „Build und Tests“ gegen beide JDKs: Übersetzt wird allein mit dem
+  kleineren, getestet auf beiden, weil ein ausgeliefertes Artefakt ebenfalls nur einmal gebaut wird. Den Wortlaut der
+  Ausgabe und der Sensor-Datei nach der Verifikation (V-1, V-2) hat kein Prüfer gelesen.
+- **Architektur-Beobachtung:** keine; der Modulschnitt ist unverändert.
+- **Steering-Loop-Eintrag:** Sensor geschärft: `make test` zählt erwartete Ergebnisse statt Fehler; grün ist allein die
+  vollständige Zahl.
+- **Beobachtungs-Register (`../observations/`):** `evidence/slice-003.md` in
+  `BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft` ergänzt.
+- **Folge-Slices:** keine; den Nachweis der unterstützten Laufzeiten nennt die Roadmap bei wave-007.
+- **Risiken aus §6:** jedes mit Ausgang, siehe dort.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
