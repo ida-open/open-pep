@@ -55,21 +55,21 @@ nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Das Kernmodell bildet Schutzbereich, Zugriff, Entscheidung und Gültigkeit ab; ungültige Zustände lassen sich
+- [x] Das Kernmodell bildet Schutzbereich, Zugriff, Entscheidung und Gültigkeit ab; ungültige Zustände lassen sich
       nicht erzeugen, Tests belegen das.
-- [ ] LH-RB-06: Die Ports für Zugriff, Vertrauensanker, Entscheidung, Ziel, Nachweis und Zeit sind protokollneutral
+- [x] LH-RB-06: Die Ports für Zugriff, Vertrauensanker, Entscheidung, Ziel, Nachweis und Zeit sind protokollneutral
       und bieten keine Möglichkeit, eine Pflichtprüfung auszulassen.
-- [ ] Ein Durchlauf ohne Server und Netz erreicht das Testziel nur mit gültiger Entscheidung; fehlende, abgelaufene
+- [x] Ein Durchlauf ohne Server und Netz erreicht das Testziel nur mit gültiger Entscheidung; fehlende, abgelaufene
       und fremde Entscheidung sowie ein Fehler des Ports führen zur Verweigerung.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist; neue Gates stehen in `harness/README.md` §Sensors.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist; neue Gates stehen in `harness/README.md` §Sensors.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 
 ## 3. Plan (vor Code)
 
@@ -115,8 +115,9 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - Ein früh veröffentlichter Port ist schwer zu ändern; bis zum ersten Release gelten die Ports als nicht stabil —
-  **Ausgang:** offen bis zur Closure.
-- Der protokollneutrale Zugriff bildet Ströme wie WebSocket und gRPC zu spät ab — **Ausgang:** offen bis zur Closure.
+  **Ausgang:** weiter offen, `BEO-ALL/ports-ohne-echten-adapter`.
+- Der protokollneutrale Zugriff bildet Ströme wie WebSocket und gRPC zu spät ab — **Ausgang:** weiter
+  offen, `BEO-ALL/ports-ohne-echten-adapter`; im Durchlauf endet ein Strom mit seiner Freigabe.
 
 ## 7. Closure-Notiz
 
@@ -132,7 +133,22 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure geschrieben.
+- **Was hat funktioniert:** Jede Schutzregel einzeln abzuschwächen zeigte vor jeder Nachprüfung, welche Zusage kein Test
+  hält. Review und Verifikation fanden unabhängig voneinander dieselben schweren Fehler.
+- **Was ging anders als geplant:** Der erste Ablauf hing vom Zieladapter ab und verlängerte die Freigabe, wenn die Uhr
+  zurücksprang. Jetzt beendet ein Wächter den Zugriff, und `TimePort` liefert zusätzlich eine Laufzeit. Die Prüfung der
+  Gültigkeit steht unmittelbar vor dem Ziel.
+- **Architektur-Beobachtung:** Unter JDK 21 halten Adapter, die in `synchronized` blockieren, die Träger virtueller
+  Threads fest. Wächter und Helfer sind deshalb Plattform-Threads, bis zu drei je Zugriff; ob das LH-QA-02 einhält,
+  zeigt der Lasttest in wave-007. Zwischen letzter Prüfung und Ziel bleibt die Zeit, die das System den Thread anhält.
+- **Steering-Loop-Eintrag:** Instruktion geschärft durch Beispiel: Eine Liste verbotener Werte entsteht aus der Regel
+  oder wird vollständig gegen sie geprüft, wie in `ModelTest` gegen die Unicode-Normalisierung des JDK.
+- **Beobachtungs-Register (`../observations/`):** `evidence/slice-005.md` in
+  `BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft` ergänzt; die Beobachtung erreicht damit die Schwelle für den
+  Lese-Schritt der Welle. Neu: `BEO-ALL/ports-ohne-echten-adapter`.
+- **Folge-Slices:** `slice-006` verschiebt die Module; Zeitgrenze der Entscheidung und Fähigkeitsnachweis der Driving
+  Adapter stehen in der Roadmap bei wave-002.
+- **Risiken aus §6:** jedes mit Ausgang, siehe dort.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
