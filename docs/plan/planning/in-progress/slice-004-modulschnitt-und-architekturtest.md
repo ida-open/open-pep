@@ -48,21 +48,21 @@ nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Die Module `open-pep-domain`, `open-pep-api`, `open-pep-adapter-api`, `open-pep-core`, `open-pep-testkit`,
+- [x] Die Module `open-pep-domain`, `open-pep-api`, `open-pep-adapter-api`, `open-pep-core`, `open-pep-testkit`,
       `open-pep-context-verifier` und `open-pep-bom` bauen.
-- [ ] LH-RB-06: Ein Architekturtest in `make gates` prüft die Schichttabelle und Zyklenfreiheit; je Regel macht ein
+- [x] LH-RB-06: Ein Architekturtest in `make gates` prüft die Schichttabelle und Zyklenfreiheit; je Regel macht ein
       Negativbeispiel ihn rot.
-- [ ] Der Test weist Transportprotokolle, Produkte und jede Abhängigkeit vom BLF in Kern, Ports und Anwendungsschicht
+- [x] Der Test weist Transportprotokolle, Produkte und jede Abhängigkeit vom BLF in Kern, Ports und Anwendungsschicht
       ab, `blf-policy` und `blf-decision` in jedem Modul.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist; neue Gates stehen in `harness/README.md` §Sensors.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist; neue Gates stehen in `harness/README.md` §Sensors.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 
 ## 3. Plan (vor Code)
 
@@ -106,9 +106,10 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - Die Wahl des Werkzeugs für den Architekturtest ist offen; Kandidaten sind `a-check`, das Open IAM einsetzt, und
-  Konsist. Das gewählte Werkzeug braucht einen Pin im Inventar oder Versionskatalog — **Ausgang:** offen bis zur
-  Closure.
-- Leere Module täuschen einen Schutz vor, den erst Negativbeispiele belegen — **Ausgang:** offen bis zur Closure.
+  Konsist. Das gewählte Werkzeug braucht einen Pin im Inventar oder Versionskatalog — **Ausgang:**
+  entfallen; gewählt ist `a-check` 0.29.1, ohne Docker, mit Pin und Zeile im Inventar.
+- Leere Module täuschen einen Schutz vor, den erst Negativbeispiele belegen — **Ausgang:** entfallen;
+  `make architecture-fixtures` belegt jede Regel in jedem Gate-Lauf, auch für noch leere Module und künftige Adapter.
 
 ## 7. Closure-Notiz
 
@@ -124,7 +125,20 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure geschrieben.
+- **Was hat funktioniert:** `a-check` prüft Kanten im Build und Importe mit einer Regeldatei. Das Abschwächen jeder
+  Regel zeigte zehn fehlende Negativbeispiele, bevor das Review begann.
+- **Was ging anders als geplant:** Die Regeln von `a-check` allein reichten nicht; `tools/repo/architecture.sh` ergänzt
+  eigene, etwa zu Groovy-Build-Dateien und zur Vollständigkeit der BOM. Die Schichttabelle verbot das Testkit auch in
+  Tests von Adaptern; `architecture.md` §2 erlaubt es dort jetzt.
+- **Architektur-Beobachtung:** Ein Import mit Kommentar direkt hinter `import` entgeht `a-check` still, gemeldet als
+  [Issue 29](https://github.com/pt9912/a-check/issues/29); bis zu einer Korrektur hält ihn die Regel `unjudged`.
+- **Steering-Loop-Eintrag:** Sensor ergänzt: `make architecture-check` und `make architecture-fixtures`, Grenzen in
+  `harness/sensors/architecture-check.md`. Neben jedem verbotenen Fall braucht auch der erlaubte ein Beispiel in der
+  Form, in der er wirklich vorkommt.
+- **Beobachtungs-Register (`../observations/`):** `evidence/slice-004.md` in
+  `BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft` ergänzt.
+- **Folge-Slices:** keine neuen; `slice-005` füllt die Module und liegt in `open/`.
+- **Risiken aus §6:** jedes mit Ausgang, siehe dort.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
