@@ -1,8 +1,8 @@
 # Lastenheft — Open PEP
 
-**Version:** 1.0.0
+**Version:** 1.1.0
 
-**Status:** Accepted
+**Status:** Draft
 
 **Auftraggeber:** pt9912, **Autor:** Projektentwurf (ChatGPT), **Datum:** 2027-01-01.
 
@@ -227,6 +227,15 @@ Open PEP darf sich keine Fähigkeiten selbst genehmigen. Der Nachweis bindet Pro
 Konfiguration. Die technische Identität und der Verwaltungsbereich müssen je Mandant der freigegebenen Registrierung
 entsprechen. Replikate müssen eindeutig zugeordnet sein und dürfen keine Zugriffskennung doppelt vergeben.
 
+Läuft der BLF außerhalb des Prozesses von Open PEP, weisen sich beide Seiten über TLS gegenseitig aus, und keine
+Zwischenstation darf die Verbindung entschlüsseln. Angaben zur Identität, die eine Zwischenstation weiterreicht, etwa
+ein Zertifikat in einem Header, sind kein Nachweis. Kommt die Verbindung so nicht zustande, gilt der BLF als nicht
+erreichbar. Beendet das Netz eines Betreibers TLS zwischen beiden Seiten, ist das BLF-Profil dort nur in einer
+Komposition nutzbar, die den BLF im selben Prozess enthält. Bedient ein Replikat mehrere Mandanten, verwendet es
+gegenüber dem entfernten BLF je Mandant eine eigene technische Identität und eine eigene Verbindung; der Zustand oder
+Ausfall der einen darf keinen anderen Mandanten betreffen. Beides nennt die
+Betriebsdokumentation als Voraussetzung, auch dass die Zahl der Verbindungen mit Mandanten mal Replikaten wächst.
+
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Gegeben: ein freigegebener PEP mit kompatiblem BLF-Vertrag. Wenn: ein Zugriff angefordert wird. Dann:
@@ -235,8 +244,13 @@ entsprechen. Replikate müssen eindeutig zugeordnet sein und dürfen keine Zugri
   Dann: keine Freigabe mit diesen Fähigkeiten.
 - **Boundary:** Gegeben: mehrere Replikate, auch nach einem Neustart. Wenn: sie gleichzeitig Zugriffe eröffnen. Dann:
   keine Zugriffskennung wird zweimal vergeben.
+- **Boundary:** Gegeben: ein Replikat mit zwei Mandanten und entferntem BLF. Wenn: die Verbindung des einen ausfällt.
+  Dann: dessen neue Zugriffe werden verweigert; die des anderen laufen unverändert weiter.
 - **Negative:** Gegeben: ein gesperrter PEP oder fremder Mandant. Wenn: eine Entscheidung angefordert wird. Dann: kein
   Zugriff wird eröffnet.
+- **Negative:** Gegeben: eine Zwischenstation, die TLS zwischen Open PEP und BLF beendet und die Identität des PEP in
+  einem Header weiterreicht. Wenn: ein Zugriff angefordert wird. Dann: keine Verbindung zum BLF gilt als hergestellt,
+  und kein Zugriff wird eröffnet.
 
 **Out-of-Scope:** Neuimplementierung der BLF-Entscheidungslogik.
 
@@ -1093,3 +1107,4 @@ Zurückgezogene Anforderungen behalten ihre ID. Vor `Accepted` sind Änderungen 
 | ------- | ---------- | ---------------- | ------- |
 | 0.1.0   | 2026-12-31 | Initiale Fassung | —       |
 | 1.0.0   | 2027-01-01 | Erste vom Auftraggeber angenommene Fassung | — |
+| 1.1.0   | 2027-01-01 | Auftraggeber setzt das Lastenheft auf `Draft` zurück; Entwurf bis zur nächsten Annahme | — |

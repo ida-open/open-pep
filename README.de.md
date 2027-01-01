@@ -10,7 +10,7 @@ nicht nötig.
 
 Open PEP gehört zu IDA (Identity Driven Architecture). PEP steht für Policy Enforcement Point.
 
-> **Stand: frühe Entwicklung. Es gibt noch keine nutzbare Funktion und kein Release.** Das Lastenheft ist angenommen,
+> **Stand: frühe Entwicklung. Es gibt noch keine nutzbare Funktion und kein Release.** Das Lastenheft ist ein Entwurf,
 > Spezifikation und Architektur liegen vor. Alle Fähigkeiten unten beschreiben das Ziel. Die Projektdokumente sind auf
 > Deutsch verfasst.
 
@@ -84,8 +84,8 @@ rückgängig machen. Umfang und Grenzen legt das [Lastenheft](spec/lastenheft.md
 
 ## Stand des Projekts
 
-- Das [Lastenheft](spec/lastenheft.md) ist vom Auftraggeber angenommen (Version 1.0.0). Die Lastwerte sind
-  noch nicht gemessen.
+- Das [Lastenheft](spec/lastenheft.md) ist ein Entwurf (Version 1.1.0, `Draft`). Die Lastwerte sind noch nicht
+  gemessen.
 - Die [Spezifikation](spec/specification.md) behandelt die Anbindung an den BLF und die Standardwerte der Grenzen.
 - Die [Architektur](spec/architecture.md) beschreibt Komponenten, Ports, Abläufe und Fehlerverhalten.
 - Die Wahl eines Frameworks in hexagonaler Architektur ist eine

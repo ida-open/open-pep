@@ -47,7 +47,8 @@ keine Zusage. Open PEP liest den Entwurf vor der Annahme gegen.
 | Aufrufe zum BLF | `decide`, `fulfil`, `open`, `status`, `report`; Entscheidung und Eröffnung je höchstens 2 s |
 | Aufrufe vom BLF | `notify` und `requestInventory`, auch wenn der BLF Open PEP nicht direkt erreichen kann |
 | Replikate | eine Mitteilung erreicht das Replikat, das den Zugriff führt; die Beendigung beginnt höchstens 1 s nach Eingang |
-| Identität | beide Seiten weisen sich gegenseitig aus; Registrierung und Mandant sind daran gebunden |
+| Identität | beide Seiten weisen sich über durchgehendes TLS gegenseitig aus; Registrierung und Mandant sind daran gebunden; weitergereichte Zertifikats-Header gelten nicht (LH-FA-06) |
+| Mandanten | je Mandant ein eigener Client mit eigener Identität, Registrierung und Verbindung; mehrere laufen in einem Replikat nebeneinander, ohne Zustand zu teilen (LH-FA-06) |
 | Unklarer Ausgang | nach Abbruch von `open` oder `report` ist der Stand über `status` klärbar, ohne doppelte Wirkung |
 | Registrierung | alle Replikate teilen sich eine; `accessId` ist über Replikate und Neustarts eindeutig |
 | Ausfall eines Replikats | ein anderes Replikat derselben Registrierung darf Mitteilungen zu dessen Zugriffen annehmen und darüber berichten; ohne Nachweis der Wirkung meldet es `EFFECT_UNKNOWN`, nie eine verifizierte Beendigung; seine Annahme beendet die Nachlieferung |

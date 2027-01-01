@@ -9,8 +9,8 @@ selecting adapters. It is planned as a set of libraries for Kotlin/JVM; the doma
 
 Open PEP is part of IDA (Identity Driven Architecture). PEP stands for policy enforcement point.
 
-> **Status: early development. There is no usable function and no release yet.** The requirements specification has been
-> accepted; the technical specification and the architecture view are in place. All capabilities below describe the
+> **Status: early development. There is no usable function and no release yet.** The requirements specification is a
+> draft; the technical specification and the architecture view are in place. All capabilities below describe the
 > goal. Project documents are written in German.
 
 ## Why Open PEP?
@@ -83,7 +83,7 @@ are defined in the [requirements specification](spec/lastenheft.md).
 
 ## Project status
 
-- The [requirements specification](spec/lastenheft.md) has been accepted (version 1.0.0). Its
+- The [requirements specification](spec/lastenheft.md) is a draft (version 1.1.0, `Draft`). Its
   load limits have not been measured yet.
 - The [technical specification](spec/specification.md) covers the connection to the BLF and the default limits.
 - The [architecture view](spec/architecture.md) describes components, ports, sequences and failure behaviour.
