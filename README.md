@@ -10,9 +10,8 @@ selecting adapters. It is planned as a set of libraries for Kotlin/JVM; the doma
 Open PEP is part of IDA (Identity Driven Architecture). PEP stands for policy enforcement point.
 
 > **Status: specification phase. There is no code and no release yet.** The requirements specification has been
-> accepted; the technical specification and the architecture view are in place. All capabilities below describe the goal.
-> Project documents
-> are written in German.
+> accepted; the technical specification and the architecture view are in place. All capabilities below describe the
+> goal. Project documents are written in German.
 
 ## Why Open PEP?
 
