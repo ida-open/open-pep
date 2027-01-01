@@ -2,7 +2,7 @@
 
 | ID | Titel | Status | Bezug |
 |---|---|---|---|
-| [0001](0001-framework-in-hexagonaler-architektur.md) | Framework in hexagonaler Architektur statt fertigem Werkzeug | Proposed | `LH-RB-06`, `LH-FA-16`, `LH-FA-20` |
+| [0001](0001-framework-in-hexagonaler-architektur.md) | Framework in hexagonaler Architektur statt fertigem Werkzeug | Accepted 2027-01-01 | `LH-RB-06`, `LH-FA-16`, `LH-FA-20` |
 
 ## Konventionen
 

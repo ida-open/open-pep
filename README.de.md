@@ -88,10 +88,9 @@ rückgängig machen. Umfang und Grenzen legt das [Lastenheft](spec/lastenheft.md
   noch nicht gemessen.
 - Die [Spezifikation](spec/specification.md) behandelt die Anbindung an den BLF und die Standardwerte der Grenzen.
 - Die [Architektur](spec/architecture.md) beschreibt Komponenten, Ports, Abläufe und Fehlerverhalten.
-- Die Wahl eines Frameworks in hexagonaler Architektur liegt als
-  [Vorschlag](docs/plan/adr/0001-framework-in-hexagonaler-architektur.md) vor; angenommen ist noch keine
-  Architekturentscheidung.
-- Die [Roadmap](docs/plan/planning/in-progress/roadmap.md) ist noch eine unausgefüllte Vorlage.
+- Die Wahl eines Frameworks in hexagonaler Architektur ist eine
+  [angenommene Architekturentscheidung](docs/plan/adr/0001-framework-in-hexagonaler-architektur.md).
+- Die [Roadmap](docs/plan/planning/in-progress/roadmap.md) ordnet die geplante Arbeit; begonnen ist davon noch nichts.
 - `make gates` prüft die benötigten Werkzeuge, die Dokumente und die Integrität der mitgelieferten Regeln und Vorlagen
   für den Entwicklungsprozess (`.harness/baseline/`). Gates für Code gibt es noch nicht.
 

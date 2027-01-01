@@ -16,11 +16,7 @@ Zustand sind die flachen Welle-Dateien; woran gearbeitet wird, sagt das
 `Welle:`-Feld der Slices in `in-progress/`. Ziel, Trigger und
 Closure-Kriterien stehen in der Welle-Datei, nicht hier.
 
-- <wave-id>
-
 Nichts in Arbeit.
-
-
 
 ## Nächste Wellen
 
@@ -31,19 +27,29 @@ und geschätzter Aufwand (S/M/L, kein Termin).
 
 | Welle | Trigger | Wichtigste Slices | Geschätzter Aufwand |
 |---|---|---|---|
-| <wave-id-a> | <Vorgänger-Welle> done | <…> | S/M/L |
-| <wave-id-b> | <wave-id-a> done + ADR-<NNNN> accepted | <…> | S/M/L |
+| wave-001-baugrund | [ADR-0001](../../adr/0001-framework-in-hexagonaler-architektur.md) ist `Accepted` | Build für Kotlin/JVM mit Laufzeitmatrix (LH-RB-05); Modulschnitt und Kernmodell; Architekturtest als Gate (LH-RB-06); Werkzeuge des Builds im Umgebungs-Inventar (LH-QA-09) | M |
+| wave-002-kern-tokenprofil | wave-001-baugrund geschlossen | Ressourcenbindung und Sicherheitskontext (LH-FA-01, LH-FA-03); Tokenprüfung mit externem Identity Provider (LH-FA-02, LH-RB-01); lokale Entscheidung (LH-FA-04, LH-FA-05); Durchsetzung, Gültigkeit und Fehlerverhalten (LH-FA-07, LH-FA-12, LH-FA-13); Mandantentrennung (LH-FA-17); Testkit mit simuliertem Ziel (LH-FA-19, LH-FA-24) | L |
+| wave-003-http-proxy | wave-002-kern-tokenprofil geschlossen | HTTP-Adapter für HTTP/1.1 und HTTP/2 (LH-FA-20); Zielbindung und TLS (LH-FA-22); Schutz der Antworten (LH-FA-23); Grenzen (LH-QA-08); Referenzkomposition Proxy (LH-FA-16) | L |
+| wave-004-nachweis-und-betrieb | wave-002-kern-tokenprofil geschlossen | Nachweise, Prüfung und selbst verwaltete Ablage (LH-FA-15, LH-QA-04); Konfigurationsstände (LH-FA-14); Bereitschaft und Wiederanlauf (LH-FA-18); Verwaltungsschnittstellen (LH-FA-21); Beobachtbarkeit (LH-QA-07) | L |
+| wave-005-sidecar-und-einbettung | wave-003-http-proxy und wave-004-nachweis-und-betrieb geschlossen | Referenzkompositionen Sidecar und eingebettete Integration (LH-FA-16, LH-RB-03); Nichtumgehbarkeit (LH-FA-09); Weitergabe des Kontexts mit Prüfbibliothek (LH-FA-10); fachliche Autorisierung (LH-FA-11) | L |
+| wave-006-externe-entscheidung | wave-003-http-proxy und wave-004-nachweis-und-betrieb geschlossen | Adapter der externen Entscheidungsinstanz (LH-FA-05); Auflagen (LH-FA-08); Entzugssignale und Replikate (LH-FA-12) | M |
+| wave-007-abnahme | wave-005-sidecar-und-einbettung und wave-006-externe-entscheidung geschlossen; Referenzprozessor vom Auftraggeber festgelegt | Pflichtfälle je Paar aus Schutzprofil und Referenzkomposition (LH-QA-01); Lasttest (LH-QA-02); Ausfall- und Entzugstests (LH-QA-03); Austauschbarkeit über beide Entscheidungswege (LH-QA-05); Release-Gates mit SBOM und Lizenzprüfung (LH-QA-06, LH-RB-04) | M |
+| wave-008-blf-profil | wave-006-externe-entscheidung geschlossen; `slice-001` in `done/`; Open IAM hat die Entscheidungsverträge in `blf-api` veröffentlicht | BLF-Adapter und Lebenszyklus (LH-FA-06, LH-FA-07, LH-FA-12); Vertragsfälle des BLF (LH-FA-19, LH-RB-02) | L |
+
+Die Slices werden bei Eröffnung der jeweiligen Welle geschnitten; die Spalte nennt bis dahin ihren Inhalt. wave-003 und
+wave-004 sowie wave-005 und wave-006 können nebeneinander laufen.
 
 ## Meilensteine
 
 Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 §Welle ≠ Meilenstein ≠ Release.
 
-
-
 | Meilenstein | Welle(n) | Trigger | Status |
 |---|---|---|---|
-| M1 | <wave-id> | <…> | erreicht / offen |
+| M1 — Open PEP als Ganzes abgenommen | wave-001 bis wave-007 | Auftraggeber bestätigt die Abnahme nach Lastenheft §1: Tokenprofil in allen drei Referenzkompositionen | offen |
+| M2 — Profil mit externer Entscheidung abgenommen | wave-006, wave-007 | Auftraggeber bestätigt die Abnahme in mindestens einer Referenzkomposition | offen |
+| M3 — Erstes Release | wave-007 | Tag gesetzt und Artefakte veröffentlicht, nach M1 | offen |
+| M4 — BLF-Profil abgenommen | wave-008 | Auftraggeber bestätigt die Abnahme in mindestens einer Referenzkomposition | offen |
 
 ## Abhängigkeitsgraph
 
@@ -55,15 +61,25 @@ eine Phantom-Welle.
 
 ```mermaid
 flowchart LR
-    W1[Welle 1]
-    W2[Welle 2]
-    W3[Welle 3]
-    W4[Welle 4]
-    
+    W1[wave-001 Baugrund]
+    W2[wave-002 Kern und Tokenprofil]
+    W3[wave-003 HTTP-Proxy]
+    W4[wave-004 Nachweis und Betrieb]
+    W5[wave-005 Sidecar und Einbettung]
+    W6[wave-006 Externe Entscheidung]
+    W7[wave-007 Abnahme]
+    W8[wave-008 BLF-Profil]
+
     W1 --> W2
-    W1 --> W3
+    W2 --> W3
     W2 --> W4
-    W3 --> W4
+    W3 --> W5
+    W4 --> W5
+    W3 --> W6
+    W4 --> W6
+    W5 --> W7
+    W6 --> W7
+    W6 --> W8
 ```
 
 ## Abgeschlossene Wellen
@@ -71,9 +87,7 @@ flowchart LR
 Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 §Roadmap-Struktur: fünf Abschnitte.
 
-| Welle | Abschluss | Closure-Notiz |
-|---|---|---|
-| <wave-id> | YYYY-MM-DD | `<wave-id>-results.md` |
+Noch keine.
 
 ## Historische Trigger-Verschiebungen
 
@@ -82,8 +96,4 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 — das Drift-Log: jede Umplanung mit Datum, Änderung, Grund. Leer heißt starre
 Roadmap, jede Zeile voll heißt treibende.
 
-
-
-| Datum | Was wurde geändert? | Warum? |
-|---|---|---|
-| YYYY-MM-DD | <…> | <…> |
+Noch keine.

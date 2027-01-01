@@ -87,10 +87,9 @@ are defined in the [requirements specification](spec/lastenheft.md).
   load limits have not been measured yet.
 - The [technical specification](spec/specification.md) covers the connection to the BLF and the default limits.
 - The [architecture view](spec/architecture.md) describes components, ports, sequences and failure behaviour.
-- The choice of a framework in hexagonal architecture exists as a
-  [proposal](docs/plan/adr/0001-framework-in-hexagonaler-architektur.md); no architecture decision has been
-  accepted yet.
-- The [roadmap](docs/plan/planning/in-progress/roadmap.md) is still a template to be filled in.
+- The choice of a framework in hexagonal architecture is an
+  [accepted architecture decision](docs/plan/adr/0001-framework-in-hexagonaler-architektur.md).
+- The [roadmap](docs/plan/planning/in-progress/roadmap.md) orders the planned work; none of it has started.
 - `make gates` checks the required tools, the documents and the integrity of the bundled rules and templates for the
   development process (`.harness/baseline/`). There are no code gates yet.
 

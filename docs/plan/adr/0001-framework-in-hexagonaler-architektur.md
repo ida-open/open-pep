@@ -1,6 +1,6 @@
 # ADR-0001: Framework in hexagonaler Architektur statt fertigem Werkzeug
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-31
 
@@ -120,6 +120,7 @@ Eine dieser Bedingungen genügt:
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-31 | Proposed | — |
+| 2027-01-01 | Accepted durch den Auftraggeber (`pt9912`) | — |
 
 Nach `Accepted` wird diese Datei **nicht mehr inhaltlich überschrieben**.
 Spätere Korrekturen oder Schärfungen entstehen als neue ADR mit
