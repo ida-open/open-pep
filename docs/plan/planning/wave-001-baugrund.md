@@ -86,4 +86,5 @@ Regeln dieser Sektion: Baseline-Regelwerk `grundlagen-traceability.md`
 beiden Zeiger unten sind so zu schreiben, wie sie vom Ruheort `done/` auflösen,
 nicht vom Schreibort.
 
-Wird bei der Closure geschrieben.
+Ergebnis: [wave-001-baugrund-results.md](wave-001-baugrund-results.md)
+Zähler: [Beobachtungs-Register](../observations/)

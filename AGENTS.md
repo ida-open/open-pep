@@ -180,9 +180,15 @@ Umplanungen, keine Schließungen und keine erreichten Meilensteine.
 Herkunft in **ein** auflösbares Feld (`LH-*`, `ADR-*`, `· seit wave-<Kennung>`).
 Was daneben steht, liest jeder Lauf mit und bezahlt es mit Kontext.
 
+### 3.8 Ein Wächter sagt nur zu, was eine Gegenprobe zeigt (seit wave-001-baugrund)
 
+Die Beschreibung eines Gates, Tests oder Typs nennt als Zusage nur Fälle, für die
+eine Gegenprobe ohne den Schutz rot wird. Was sie nicht zeigt, steht dort als
+**Grenze**. Eine Lücke, die im Repo nicht vorkommt und die ein anderes Gate oder
+der Build abfängt, bleibt eine Grenze und bekommt weder Issue noch eigene Regel.
 
-
+**Falsch:** „weist jede unerlaubte Abhängigkeit ab“, geprüft an einem Beispiel.
+**Richtig:** die geprüften Formen nennen und den Rest als Grenze.
 
 ## 4. Quality Gates
 

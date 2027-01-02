@@ -16,7 +16,7 @@ Zustand sind die flachen Welle-Dateien; woran gearbeitet wird, sagt das
 `Welle:`-Feld der Slices in `in-progress/`. Ziel, Trigger und
 Closure-Kriterien stehen in der Welle-Datei, nicht hier.
 
-- [wave-001-baugrund](../wave-001-baugrund.md)
+Keine.
 
 Nichts in Arbeit.
 
@@ -92,7 +92,9 @@ flowchart LR
 Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 §Roadmap-Struktur: fünf Abschnitte.
 
-Noch keine.
+| Welle | Ergebnis |
+|---|---|
+| wave-001-baugrund | [Ergebnisnotiz](../done/wave-001-baugrund-results.md) |
 
 ## Historische Trigger-Verschiebungen
 
