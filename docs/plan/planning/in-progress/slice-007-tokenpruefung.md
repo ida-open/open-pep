@@ -57,19 +57,19 @@ mit.
 
 ### Liefer-Punkte
 
-- [ ] LH-FA-02: Happy Path, Boundary und jeder Negativfall haben einen Test, der genau eine Angabe eines gültigen Tokens
+- [x] LH-FA-02: Happy Path, Boundary und jeder Negativfall haben einen Test, der genau eine Angabe eines gültigen Tokens
       ändert (`TokenAuthenticationTest`).
-- [ ] LH-FA-02.a: Die Reihenfolge ist belegt: Ein unzulässiger Algorithmus oder Aussteller löst keinen Abruf aus.
-- [ ] Der ausgelieferte Zugriffsport erreicht das Testziel mit gültigem Token und verweigert sonst (`AccessTest`).
+- [x] LH-FA-02.a: Die Reihenfolge ist belegt: Ein unzulässiger Algorithmus oder Aussteller löst keinen Abruf aus.
+- [x] Der ausgelieferte Zugriffsport erreicht das Testziel mit gültigem Token und verweigert sonst (`AccessTest`).
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
-- [ ] Doku-Update, falls ein öffentlicher Vertrag berührt ist.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor (`.harness/skills/reviewer.md`), kein Self-Review.
+- [x] Doku-Update, falls ein öffentlicher Vertrag berührt ist.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben oder „keine Beobachtung angefallen“ in §7 notiert.
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 
 ## 3. Plan (vor Code)
 
@@ -114,11 +114,15 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Der eigene JSON-Leser versteht ein Token anders als der Aussteller oder das Ziel — **Ausgang:** offen bis zur Closure.
+- Der eigene JSON-Leser versteht ein Token anders als der Aussteller oder das Ziel — **Ausgang:**
+  entfallen; mehrdeutige Formen sind abgewiesen (doppelte Namen, zweite Schreibweise der Bytes, `crit`), und je
+  Form hält ein Test die Abweisung.
 - Tokens verbreiteter Provider passen nicht zu den Pflichtangaben, etwa weil die Token-Art nur als Claim vorliegt —
-  **Ausgang:** offen bis zur Closure.
+  **Ausgang:** weiter offen, im Register unter `BEO-ALL/ports-ohne-echten-adapter`; der Integrationstest mit Keycloak in
+  wave-003 zeigt es.
 - Der Port für Vertrauensanker sagt nicht, welcher Schlüssel fehlt; ein Adapter erfährt von einem neuen Schlüssel erst
-  mit dem nächsten regelmäßigen Abruf — **Ausgang:** offen bis zur Closure.
+  mit dem nächsten regelmäßigen Abruf — **Ausgang:** weiter offen, im Register unter
+  `BEO-ALL/ports-ohne-echten-adapter`; der Adapter in wave-003 entscheidet, ob der Port die Kennung braucht.
 
 ## 7. Closure-Notiz
 
@@ -134,7 +138,24 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure geschrieben.
+- **Was hat funktioniert:** Die Prüfung kommt ohne fremde Bibliothek aus. Weder Review noch Verifikation fanden einen
+  Weg
+  für ein falsches Token oder einen Fehler, der einen Zugriff öffnet.
+- **Was ging anders als geplant:** Alle Einwände gegen den Code betrafen die Tests. Sechs von 35 eingebauten Fehlern
+  blieben zunächst grün, darunter ein `RS256`-Token bei einem Aussteller, der nur `PS256` zulässt: Der Test dazu
+  scheiterte schon an der Signatur. Fünf davon sind jetzt rot; der sechste bleibt ohne Folge, weil `AccessRun` die
+  Gültigkeit erneut prüft.
+- **Nicht von einem Prüfer gelesen:** der Name des Tests „Claims entscheiden erst nach der Wahl des Schluessels“, nach
+  der Verifikation an das angepasst, was er zeigt.
+- **Architektur-Beobachtung:** Die Anwendungsschicht verwendet jetzt Signaturtypen des JDK
+  ([ADR-0002](../../adr/0002-tokenpruefung-im-hexagon.md)); Kern und Ports bleiben ohne Kryptografie.
+- **Steering-Loop-Eintrag:** `AGENTS.md` §3.8 bestätigt und im Umgang geschärft: Ein Negativfall zählt erst, wenn er
+  ohne
+  genau seinen Schutz rot wird. Eine neue Regel entsteht nicht.
+- **Beobachtungs-Register (`../observations/`):** `evidence/slice-007.md` in
+  `BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft` und in `BEO-ALL/ports-ohne-echten-adapter` ergänzt.
+- **Folge-Slices:** Sicherheitskontext mit Mandant und Claims in dieser Welle.
+- **Risiken aus §6:** jedes mit Ausgang, siehe dort.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
