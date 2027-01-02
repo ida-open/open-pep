@@ -3,6 +3,7 @@
 | ID | Titel | Status | Bezug |
 |---|---|---|---|
 | [0001](0001-framework-in-hexagonaler-architektur.md) | Framework in hexagonaler Architektur statt fertigem Werkzeug | Accepted 2027-01-01 | `LH-RB-06`, `LH-FA-16`, `LH-FA-20` |
+| [0002](0002-tokenpruefung-im-hexagon.md) | Tokenprüfung im Hexagon mit der Kryptografie des JDK | Accepted 2027-01-02 | `LH-FA-02`, `LH-RB-01`, `LH-RB-06` |
 
 ## Konventionen
 
