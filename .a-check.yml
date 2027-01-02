@@ -86,7 +86,8 @@ allowed_imports:
   domain: &standard ["java.math.", "java.time.", {pattern: 'java\.util\.[A-Z]\w*(\.\w+)*', match: regex}, "kotlin.math.", "kotlin.time."]
   driving-ports: *standard
   driven-ports: *standard
-  core: *standard
+  # Die Anwendungsschicht prueft Signaturen mit dem JDK; frei sind nur die Typen dafuer, kein Schluesselspeicher.
+  core: ["java.math.", "java.time.", {pattern: 'java\.util\.[A-Z]\w*(\.\w+)*', match: regex}, "kotlin.math.", "kotlin.time.", {pattern: 'java\.security\.(KeyFactory|PublicKey|Signature|SignatureException|interfaces\.\w+|spec\.\w+)', match: regex}]
   context-verifier: *standard
 # Ein ausgeschriebener Name ohne Import zaehlt, wenn er mit package_base beginnt oder unter tech faellt.
 qualified_names: [kotlin]

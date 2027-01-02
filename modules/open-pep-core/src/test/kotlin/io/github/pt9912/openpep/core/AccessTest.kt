@@ -30,7 +30,12 @@ import io.github.pt9912.openpep.domain.Resource
 import io.github.pt9912.openpep.domain.Route
 import io.github.pt9912.openpep.domain.ScopeId
 import io.github.pt9912.openpep.domain.SecurityContext
+import io.github.pt9912.openpep.domain.SignatureAlgorithm.ES256
 import io.github.pt9912.openpep.domain.TargetId
+import io.github.pt9912.openpep.domain.TokenType
+import io.github.pt9912.openpep.domain.TrustedIssuer
+import io.github.pt9912.openpep.domain.TrustedIssuers
+import io.github.pt9912.openpep.domain.TrustedKeys
 import io.github.pt9912.openpep.domain.Validity
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -88,7 +93,7 @@ class AccessTest {
 
     private fun port(scopes: ProtectionScopes = scopes(listOf("orders"))): AccessPort = AccessService(
         scopes,
-        { authenticate(it) },
+        { credential, _ -> authenticate(credential) },
         object : DecisionPort {
             override fun decide(request: DecisionRequest) = this@AccessTest.decide(request)
         },
@@ -684,15 +689,37 @@ class AccessTest {
     }
 
     @Test
-    fun `der gelieferte Zusammenbau verweigert ohne Tokenpruefung`() {
+    fun `der gelieferte Zusammenbau erreicht das Ziel nur mit gueltigem Token`() {
         val service = port() as AccessService
+        val issuer = Issuer("https://idp.example")
+        var anchor: () -> TrustedKeys = { TrustedKeys(issuer, listOf(TestTokens.key(ES256)), start) }
         val anchors = object : TrustAnchorPort {
-            override fun keys(issuer: Issuer) = error("nicht erreichbar")
+            override fun keys(issuer: Issuer) = anchor()
         }
+        val trusted = TrustedIssuers(listOf(TrustedIssuer(issuer, "orders", TokenType.Header("at+jwt"))))
         val shipped = OpenPep.accessPort(
-            service.scopes, anchors, service.decisions, service.targets, service.evidence, service.time,
+            service.scopes, trusted, anchors, service.decisions, service.targets, service.evidence, service.time,
         )
-        assertDenied(DenialReason.UNAUTHENTICATED, access(shipped))
+        fun token(seconds: Long) = TestTokens.sign(
+            """{"alg":"ES256","typ":"at+jwt","kid":"ES256"}""",
+            """{"iss":"https://idp.example","sub":"p","aud":"orders","iat":${start.epochSecond},""" +
+                """"exp":${start.epochSecond + seconds}}""",
+            ES256,
+        )
+        fun access(token: String) = shipped.access(AccessRequest(call, Credential(token)), caller)
+
+        assertDenied(DenialReason.UNAUTHENTICATED, access("token"))
+        assertDenied(DenialReason.UNAUTHENTICATED, access(token(901)))
+        anchor = { error("nicht erreichbar") }
+        assertDenied(DenialReason.TRUST_ANCHOR_UNAVAILABLE, access(token(30)))
+        anchor = { TrustedKeys(issuer, listOf(TestTokens.key(ES256)), start) }
+        decide = { Decision.Deny }
+        assertDenied(DenialReason.FORBIDDEN, access(token(30)))
+        decide = { Decision.Permit(it, Validity(end)) }
+        evidence.clear()
+        assertEnd(AccessEnd.COMPLETED, access(token(30)))
+        assertEquals(Principal(issuer, "p"), releases.single().context.principal)
+        assertEquals(start.plusSeconds(35), releases.single().validity.until)
     }
 
     /** Liefert null, wo Kotlin keines erwartet, wie es ein Java-Adapter kann. */

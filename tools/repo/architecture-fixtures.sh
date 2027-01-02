@@ -118,7 +118,8 @@ import modules/open-pep-core core wrong-direction $paket.contextverifier.Pruefun
 import modules/open-pep-testkit testkit wrong-direction $paket.{core.Ablauf,contextverifier.Pruefung}
 import modules/open-pep-context-verifier contextverifier wrong-direction $paket.{api.Eingang,adapterapi.Ausgang,core.Ablauf}
 import modules/open-pep-context-verifier contextverifier tech-leak $paket.testkit.Vertragsfall
-import modules/open-pep-core core '' $paket.{domain.Modell,api.Eingang,adapterapi.Ausgang} java.util.UUID java.time.Instant
+import modules/open-pep-core core '' $paket.{domain.Modell,api.Eingang,adapterapi.Ausgang} java.util.UUID java.time.Instant \
+	java.security.Signature java.security.spec.X509EncodedKeySpec
 
 # Dieselbe Tabelle als Abhaengigkeit im Build, auch fuer Adapter und Kompositionen.
 kante modules/open-pep-domain/build.gradle.kts core-impurity open-pep-api open-pep-adapter-api open-pep-core adapters:driving:eins
@@ -183,6 +184,12 @@ pruefe "Zyklus zwischen den Ports" "modules/open-pep-api/$quelle/api/Fall.kt wro
 	"modules/open-pep-adapter-api/$quelle/adapterapi/Fall.kt wrong-direction" \
 	"modules/open-pep-adapter-api/$quelle/adapterapi/Fall.kt cycle"
 
+# Kryptografie des JDK: frei allein in der Anwendungsschicht.
+for teil in "open-pep-domain domain" "open-pep-api api" "open-pep-adapter-api adapterapi" \
+	"open-pep-context-verifier contextverifier"; do
+	import "modules/${teil% *}" "${teil#* }" import-unlisted java.security.Signature
+done
+
 # Protokolle, Produkte und BLF: als Import, als ausgeschriebener Name und als Abhaengigkeit.
 for ziel in "modules/open-pep-domain domain core-impurity" "modules/open-pep-api api port-impurity" \
 	"modules/open-pep-adapter-api adapterapi port-impurity" "modules/open-pep-core core app-impurity" \
@@ -191,7 +198,7 @@ for ziel in "modules/open-pep-domain domain core-impurity" "modules/open-pep-api
 	import "$modul" "$teil" "$regel,import-unlisted" java.net.http.HttpClient io.netty.channel.Channel org.springframework.web.Filter \
 		io.github.pt9912.openiam.blf.api.AccessPort
 	import "$modul" "$teil" import-unlisted unbekannt.produkt.Client java.util.logging.Logger \
-		java.util.concurrent.Executor java.security.Signature
+		java.util.concurrent.Executor java.security.KeyStore
 	neu
 	datei "$modul/$quelle/$teil/Fall.kt" "package $paket.$teil\n\ninternal val fall: java.net.http.HttpClient? = null"
 	pruefe "$modul nennt HttpClient ohne Import" "$modul/$quelle/$teil/Fall.kt $regel" \

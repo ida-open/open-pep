@@ -18,7 +18,7 @@ Schichttabelle in [`architecture.md` §2](../../spec/architecture.md#2-schichten
 | Schichttabelle | `core-impurity`, `port-impurity`, `app-impurity`, `wrong-direction`, `port-direction-mismatch` | `layers`, `edges` |
 | Kein Adapter hängt von einem anderen ab | `lateral-adapter` | `layers` |
 | Keine Zyklen zwischen Schichten | `cycle` | `cycles` |
-| Kern, Ports, Anwendungsschicht und Kontextprüfung importieren nur eine kurze Liste der Standardbibliothek | `import-unlisted` | `allowed_imports` |
+| Kern, Ports, Anwendungsschicht und Kontextprüfung importieren nur eine kurze Liste der Standardbibliothek, die Anwendungsschicht dazu die Signaturprüfung des JDK | `import-unlisted` | `allowed_imports` |
 | Protokolle und Produkte nur in Adaptern, Kompositionen und Testkit, auch ohne Import ausgeschrieben | wie Schichttabelle, `tech-leak` | `tech`, `qualified_names` |
 | Schnittstellen des BLF nur in `adapters/driving/blf` und `adapters/driven/blf` | wie Schichttabelle, `tech-leak`, `forbidden-construct` | `tech`, `forbidden_constructs` |
 | Build-Datei eines Framework-Moduls nennt nur das Erlaubte | `shape-unlisted` | `shapes` |

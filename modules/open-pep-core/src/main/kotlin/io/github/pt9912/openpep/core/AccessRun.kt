@@ -49,8 +49,9 @@ internal class AccessRun(
         facts = unauthenticated
 
         val credential = request.credential ?: throw Denial(DenialReason.UNAUTHENTICATED)
-        val context = orDeny(DenialReason.TRUST_ANCHOR_UNAVAILABLE) { service.authentication.authenticate(credential) }
-            ?: throw Denial(DenialReason.UNAUTHENTICATED)
+        val context = orDeny(DenialReason.TRUST_ANCHOR_UNAVAILABLE) {
+            service.authentication.authenticate(credential, ::now)
+        } ?: throw Denial(DenialReason.UNAUTHENTICATED)
         if (!context.validity.covers(now())) throw Denial(DenialReason.UNAUTHENTICATED)
         val known = unauthenticated.copy(principal = context.principal, tenant = context.tenant)
         facts = known
