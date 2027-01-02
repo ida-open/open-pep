@@ -139,8 +139,7 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 übernimmt).
 
 - **Was hat funktioniert:** Die Prüfung kommt ohne fremde Bibliothek aus. Weder Review noch Verifikation fanden einen
-  Weg
-  für ein falsches Token oder einen Fehler, der einen Zugriff öffnet.
+  Weg für ein falsches Token oder einen Fehler, der einen Zugriff öffnet.
 - **Was ging anders als geplant:** Alle Einwände gegen den Code betrafen die Tests. Sechs von 35 eingebauten Fehlern
   blieben zunächst grün, darunter ein `RS256`-Token bei einem Aussteller, der nur `PS256` zulässt: Der Test dazu
   scheiterte schon an der Signatur. Fünf davon sind jetzt rot; der sechste bleibt ohne Folge, weil `AccessRun` die
@@ -150,8 +149,7 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 - **Architektur-Beobachtung:** Die Anwendungsschicht verwendet jetzt Signaturtypen des JDK
   ([ADR-0002](../../adr/0002-tokenpruefung-im-hexagon.md)); Kern und Ports bleiben ohne Kryptografie.
 - **Steering-Loop-Eintrag:** `AGENTS.md` §3.8 bestätigt und im Umgang geschärft: Ein Negativfall zählt erst, wenn er
-  ohne
-  genau seinen Schutz rot wird. Eine neue Regel entsteht nicht.
+  ohne genau seinen Schutz rot wird. Eine neue Regel entsteht nicht.
 - **Beobachtungs-Register (`../observations/`):** `evidence/slice-007.md` in
   `BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft` und in `BEO-ALL/ports-ohne-echten-adapter` ergänzt.
 - **Folge-Slices:** Sicherheitskontext mit Mandant und Claims in dieser Welle.
