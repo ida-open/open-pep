@@ -38,17 +38,19 @@ verbotene Gegenkante auch einen Zyklus schließt. Erlaubte Formen müssen grün 
 
 1. **Text statt Übersetzung.** a-check liest Quelltext und löst keine Typen auf. Reflexion und abgeleitete Typen sieht
    es nicht.
-2. **Ausgeschriebene Namen.** Ohne Import erfasst das Gate nur die Liste unter `tech`; ein anderer Typ, etwa
-   `java.util.logging.Logger`, fällt allein als Import auf. Ein Produkt außerhalb der Liste braucht eine Abhängigkeit,
-   und die ist in einem Framework-Modul ein Befund. Auch ein Name aus der Liste bleibt ohne Befund, wenn er Backticks
-   oder am Punkt ein Leerzeichen trägt oder in einer Zeichenkette steht, etwa als Ausdruck
+2. **Ausgeschriebene Namen.** Ohne Import erfasst das Gate die Liste unter `tech` und die Pakete der eigenen Schichten;
+   ein anderer Typ, etwa `java.util.logging.Logger`, fällt allein als Import auf. Ein Produkt außerhalb der Liste
+   braucht eine Abhängigkeit, und die ist in einem Framework-Modul ein Befund. Auch ein erfasster Name bleibt ohne
+   Befund, wenn er am Punkt ein Leerzeichen trägt oder in einer Zeichenkette steht, etwa als Ausdruck
    `"${java.net.http.HttpClient.newHttpClient()}"`. Strenger ist `forbidden_constructs`: Ein dort gesperrter Name ist
-   auch in einer Zeichenkette rot. Ein- und Ausgabe über `println` oder `System` prüft niemand.
+   auch in einer Zeichenkette rot, dort aber nur in einer Zeile und ohne Backticks. Ein- und Ausgabe über `println` oder
+   `System` prüft niemand.
 3. **Tests.** Importe in `src/test` sind frei; die Abhängigkeiten der Tests in der Build-Datei gelten wie alle anderen.
    Ausnahme ist das Testkit in Tests von Adaptern und Kompositionen: Der Aufruf `testImplementation(…)` steht dafür
    allein in seiner Zeile, der Import in `src/test`. In `src/main` erkennt das Gate das Testkit nicht, wenn sein Name
-   ohne Import und mit Backticks oder einem Leerzeichen am Punkt ausgeschrieben ist; das übersetzt nur, wenn die
-   Build-Datei das Testkit auf einem Umweg nach Grenze 4 einbindet.
+   ohne Import mit einem Leerzeichen am Punkt oder in einer Zeichenkette mit Backticks oder Umbruch ausgeschrieben ist,
+   oder wenn die Datei selbst das Paket des Testkits mit Backticks deklariert. Das übersetzt nur, wenn die Build-Datei
+   das Testkit auf einem Umweg nach Grenze 4 einbindet.
 4. **Adapter und Kompositionen.** Ihre Build-Dateien haben keine geschlossene Liste. Einen Alias des Versionskatalogs
    meldet a-check nur als Hinweis. `add(…)`, `apply(…)` und `dependencies.…` sind rot; weitere Umwege über die
    Programmierschnittstelle von Gradle sieht das Gate nicht.

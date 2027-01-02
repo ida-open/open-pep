@@ -5,6 +5,6 @@
 # Die Zeilen jdk<nn> sind die JDKs der Laufzeitmatrix, build.gradle.kts liest sie hier; die kleinste uebersetzt.
 jdk21|21.0.13.1|https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz|bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e
 jdk25|25.0.5.1|https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz|760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0
-# Die Adresse ist die Programmschicht (linux/amd64) des Images ghcr.io/pt9912/a-check:v0.29.4, Digest
-# sha256:71f05684c42cd7ebabb2fa02d4a33751fd782fd31e1f5f785c5c3a75ca85c60a; sie enthaelt allein die Datei a-check.
-a-check|0.29.4|https://ghcr.io/v2/pt9912/a-check/blobs/sha256:3fa6073c9005b8450567eeae7e3748a07c5f726db00580c9cabe4b7ec161367e|3fa6073c9005b8450567eeae7e3748a07c5f726db00580c9cabe4b7ec161367e
+# Die Adresse ist die Programmschicht (linux/amd64) des Images ghcr.io/pt9912/a-check:v0.29.5, Digest
+# sha256:fef59a24d76c09ec63e8f868f961f21d91c91c73d5abf4c3a0c44da355791d4f; sie enthaelt allein die Datei a-check.
+a-check|0.29.5|https://ghcr.io/v2/pt9912/a-check/blobs/sha256:00236958041fae33e0677fd6b2d3bb524800a0c7906e64b751a3f5283c49ff92|00236958041fae33e0677fd6b2d3bb524800a0c7906e64b751a3f5283c49ff92

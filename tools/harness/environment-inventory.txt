@@ -28,4 +28,4 @@ d-check|Anwesenheit|pflicht|manifest:anwesend|docs-check-host (Doku-Gate), docke
 jdk21|exakt|pflicht|abgeleitet:21.0.13.1|Build, Tests auf dem kleinsten JDK (make test)|Gemeldet vom gepinnten JDK unter .harness/state/tools, nicht vom JDK des Systems; beschafft von make build-fetch nach tools/repo/tool-pins.txt
 jdk25|exakt|pflicht|abgeleitet:25.0.5.1|Tests auf dem groessten JDK (make test)|Gemeldet vom gepinnten JDK unter .harness/state/tools, nicht vom JDK des Systems; beschafft von make build-fetch nach tools/repo/tool-pins.txt
 gradle|exakt|pflicht|abgeleitet:9.9.3|Build und Tests (make test)|Gemeldet vom Wrapper aus der Ablage .harness/state/gradle; beschafft von make build-fetch nach gradle/wrapper/gradle-wrapper.properties
-a-check|exakt|pflicht|abgeleitet:0.29.4|Architekturregeln (make architecture-check)|Gemeldet vom gepinnten a-check unter .harness/state/tools, docker-los; beschafft von make build-fetch nach tools/repo/tool-pins.txt
+a-check|exakt|pflicht|abgeleitet:0.29.5|Architekturregeln (make architecture-check)|Gemeldet vom gepinnten a-check unter .harness/state/tools, docker-los; beschafft von make build-fetch nach tools/repo/tool-pins.txt

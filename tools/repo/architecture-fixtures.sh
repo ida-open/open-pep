@@ -158,6 +158,18 @@ for ort in adapters/driving/vier adapters/driven/vier compositions/vier; do
 			pruefe "$ort mit $import$name" "$ort/$quelle/vier/Fall.kt tech-leak"
 		done
 	done
+	neu
+	datei $ort/$quelle/vier/Fall.kt "package $paket.vier\n\ninternal val fall: $paket.\`testkit\`.Vertragsfall? = null"
+	pruefe "$ort nennt das Testkit mit Backticks" "$ort/$quelle/vier/Fall.kt tech-leak"
+	# Ein Paket src.test im ausgelieferten Code ist kein Testverzeichnis.
+	neu
+	datei $ort/$quelle/vier/src/test/Fall.kt "package $paket.vier.src.test\n\nimport $paket.\`testkit\`.Vertragsfall"
+	pruefe "$ort importiert das Testkit im Paket src.test" "$ort/$quelle/vier/src/test/Fall.kt tech-leak"
+done
+for ort in adapters/driving/vier adapters/driven/vier; do
+	neu
+	datei $ort/$quelle/vier/Fall.kt "package $paket.vier\n\ninternal val fall: $paket.core.Ablauf? = null"
+	pruefe "$ort nennt den Kern ohne Import" "$ort/$quelle/vier/Fall.kt wrong-direction"
 done
 kante adapters/driving/vier/build.gradle.kts '' open-pep-domain open-pep-api
 kante adapters/driven/vier/build.gradle.kts '' open-pep-domain open-pep-adapter-api
@@ -318,7 +330,8 @@ for zeile in "import/* */$http" "import /* */ $http" "/* */ import $http" "impor
 	"import/* /* */ */$http" "/* /* */ */ import $http" "/*\n/* */\n*/ import $http" "import/*\n*/$http" \
 	"import java.util.UUID; import $http" "import java.util.UUID import $http" "// \x00\nimport/* */$http" \
 	"val fall: $http? = null" "val fall: java.net/* */.http.HttpClient? = null" \
-	"val fall: java.net./* */http.HttpClient? = null"; do
+	"val fall: java.net./* */http.HttpClient? = null" "val fall: java.net.\`http\`.HttpClient? = null" \
+	"val fall: \`java\`.\`net\`.\`http\`.\`HttpClient\`? = null"; do
 	verboten "Schreibweise $zeile" "package $paket.core\n\n$zeile"
 done
 for zeile in "package $paket.core; import $http" "package $paket.core import $http" \
