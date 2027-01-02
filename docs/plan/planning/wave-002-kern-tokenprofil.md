@@ -54,7 +54,7 @@ Lifecycle-Verzeichnis und wird hier **nicht** gespiegelt.
 
 | Slice | Titel | Bezug |
 |---|---|---|
-| [slice-007-tokenpruefung](in-progress/slice-007-tokenpruefung.md) | Prüfung signierter Access Tokens | [`LH-FA-02`](../../../spec/lastenheft.md#lh-fa-02--providerneutrale-authentisierung), [`LH-RB-01`](../../../spec/lastenheft.md#lh-rb-01--externer-identity-provider) |
+| [slice-007-tokenpruefung](done/slice-007-tokenpruefung.md) | Prüfung signierter Access Tokens | [`LH-FA-02`](../../../spec/lastenheft.md#lh-fa-02--providerneutrale-authentisierung), [`LH-RB-01`](../../../spec/lastenheft.md#lh-rb-01--externer-identity-provider) |
 
 Diese Themen gehören zur Welle und bekommen ihren Slice, sobald der vorige Slice ihre Schnittstelle festlegt:
 
