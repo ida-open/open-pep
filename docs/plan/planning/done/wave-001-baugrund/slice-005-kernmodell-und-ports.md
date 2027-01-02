@@ -8,5 +8,4 @@
 **Archiviert mit:** wave-001-baugrund · **Geschlossen:** 2027-01-02
 **Hervorgegangen:**
   [`BEO-ALL/ports-ohne-echten-adapter`](../../observations/BEO-ALL/ports-ohne-echten-adapter/observation.md) ·
-  [`BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft`](../../observations/BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft/observa
-  tion.md) · [slice-006](slice-006-modulverzeichnis.md)
+  [`BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft`](../../observations/BEO-ALL/waechter-sagt-mehr-zu-als-er-prueft/observation.md) · [slice-006](slice-006-modulverzeichnis.md)
